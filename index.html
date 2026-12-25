@@ -225,9 +225,10 @@
   .sv-opt{position:relative; display:flex; align-items:center; gap:10px; min-height:50px; padding:10px 14px; border:1.5px solid #ddd8cc; border-radius:10px; background:#FCFBF8; font-size:17px; line-height:1.45; cursor:pointer; overflow-wrap:anywhere;}
   .sv-opt input{position:absolute; opacity:0; width:100%; height:100%; left:0; top:0; margin:0; cursor:pointer;}
   .sv-opt .sv-dot{flex:none; width:18px; height:18px; border-radius:50%; border:2px solid #a9a698; background:#fff;}
-  .sv-opt:has(input:checked){border-color:var(--rail); background:#E8F3F0; box-shadow:0 0 0 1px var(--rail) inset;}
-  .sv-opt:has(input:checked) .sv-dot{border-color:var(--rail); background:radial-gradient(var(--rail) 0 45%, #fff 50%);}
-  .sv-opt:has(input:focus-visible), .sv-num:has(input:focus-visible){outline:3px solid var(--amber); outline-offset:2px;}
+  .sv-opt.on{border-color:var(--rail); background:#E8F3F0; box-shadow:0 0 0 1px var(--rail) inset;}
+  .sv-opt.on .sv-dot{border-color:var(--rail); background:radial-gradient(var(--rail) 0 45%, #fff 50%);}
+  .sv-opt:focus-within, .sv-num:focus-within{outline:3px solid transparent;}
+  .sv-opt input:focus-visible ~ .sv-dot, .sv-num input:focus-visible ~ .sv-box{box-shadow:0 0 0 4px var(--amber);}
   /* 5段階：両端に矢印のある線の上に、5つの四角を並べる */
   .sv-line{--box:34px; --tick:12px; position:relative; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); max-width:1150px; margin:0 auto;}
   .sv-line::before, .sv-line::after{content:''; position:absolute; bottom:calc(var(--box) + var(--tick) + 1px); z-index:1; pointer-events:none;}
@@ -241,8 +242,8 @@
   .sv-tick{width:2px; height:calc(var(--tick) + 8px); background:#5c6065;}
   .sv-box{width:var(--box); height:var(--box); border:2.5px solid #5c6065; border-radius:5px; background:#fff; display:flex; align-items:center; justify-content:center;}
   .sv-num:hover .sv-box{border-color:var(--rail); background:#E8F3F0;}
-  .sv-num:has(input:checked) .sv-box{background:var(--rail); border-color:var(--rail);}
-  .sv-num:has(input:checked) .sv-box::after{content:''; width:28%; height:56%; margin-top:-10%; border:solid #fff; border-width:0 4px 4px 0; transform:rotate(45deg);}
+  .sv-num.on .sv-box{background:var(--rail); border-color:var(--rail);}
+  .sv-num.on .sv-box::after{content:''; width:28%; height:56%; margin-top:-10%; border:solid #fff; border-width:0 4px 4px 0; transform:rotate(45deg);}
   .sv-center .sv-title, .sv-center .sv-note, .sv-center .sv-qtext{text-align:center; text-wrap:balance;}
   .sv-q textarea{width:100%; min-height:90px; border:1.5px solid #ddd8cc; border-radius:10px; padding:10px 12px; font-family:inherit; font-size:17px; background:#FCFBF8; resize:vertical;}
   .sv-intro{max-width:1100px;}
@@ -2555,7 +2556,7 @@ function questionHtml(id){
   if(it.type==='scale'){
     const word = v => SURVEY.scale[v] ? escHtml(L(SURVEY.scale[v])) : '';
     return `<div class="${cls}" id="q_${id}" role="radiogroup" aria-labelledby="l_${id}">${head}<div class="sv-line">` +
-      [1,2,3,4,5].map(v=>`<label class="sv-num"><span class="sv-word">${word(v)}</span><input type="radio" name="${id}" value="${v}" ${cur===v?'checked':''} onchange="setAnswer('${id}',${v})" aria-label="${v} ${word(v)}"><i class="sv-tick"></i><i class="sv-box"></i></label>`).join('') +
+      [1,2,3,4,5].map(v=>`<label class="sv-num ${cur===v?'on':''}"><span class="sv-word">${word(v)}</span><input type="radio" name="${id}" value="${v}" ${cur===v?'checked':''} onchange="setAnswer('${id}',${v})" aria-label="${v} ${word(v)}"><i class="sv-tick"></i><i class="sv-box"></i></label>`).join('') +
       `</div></div>`;
   }
   if(it.type==='text'){
@@ -2563,7 +2564,7 @@ function questionHtml(id){
       <textarea id="in_${id}" maxlength="500" oninput="setAnswer('${id}', this.value)">${escHtml(cur||'')}</textarea></div>`;
   }
   return `<div class="${cls}" id="q_${id}" role="radiogroup" aria-labelledby="l_${id}">${head}<div class="sv-opts ${it.list?'list':''}" style="--cols:${optionCols(it.options.length)}">` +
-    it.options.map(([v,label])=>`<label class="sv-opt"><input type="radio" name="${id}" value="${v}" ${cur===v?'checked':''} onchange="setAnswer('${id}','${v}')"><span class="sv-dot"></span><span>${escHtml(L(label))}</span></label>`).join('') +
+    it.options.map(([v,label])=>`<label class="sv-opt ${cur===v?'on':''}"><input type="radio" name="${id}" value="${v}" ${cur===v?'checked':''} onchange="setAnswer('${id}','${v}')"><span class="sv-dot"></span><span>${escHtml(L(label))}</span></label>`).join('') +
     `</div></div>`;
 }
 function renderSurvey(){
@@ -2609,7 +2610,8 @@ function setAnswer(id, v){
   if(!sv.miss.length) sv.error = null;
   saveDraft();
   if(linked.length){ renderSurvey(); const el=document.querySelector(`input[name="${id}"][value="${v}"]`); if(el) el.focus({preventScroll:true}); return; }
-  const q = document.getElementById('q_'+id); if(q) q.classList.remove('miss');
+  const q = document.getElementById('q_'+id);
+  if(q){ q.classList.remove('miss'); q.querySelectorAll('.sv-num, .sv-opt').forEach(l=>l.classList.toggle('on', l.querySelector('input').checked)); } // 選んだ印を付け替える
   updateSurveyProgress();
   const err = document.getElementById('svError');
   if(sv.error==='missing') err.textContent = t('svMissing')(sv.miss.length); else err.classList.add('hidden');
