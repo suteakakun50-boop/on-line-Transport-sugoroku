@@ -30,7 +30,7 @@
     margin:0 0 4px; text-transform:uppercase; letter-spacing:0.04em;
   }
   .sub{color:#6b6f74; font-size:18px; margin-bottom:20px;}
-  .wrap{max-width:1280px; width:94%; margin:0 auto;}
+  .wrap{max-width:1640px; width:95%; margin:0 auto;}
   #screen-game{
     position:relative;
     padding:20px; border-radius:16px; margin:0 -20px;
@@ -201,6 +201,173 @@
   .hint{font-size:16px; color:#8a8e93; margin-top:4px;}
   .hidden{display:none !important;}
   /* スマホ向けの追加調整（通常のスタイルより後に書いて確実に上書きする） */
+  /* ---- アンケート ---- */
+  .sv-head{display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:12px;}
+  .sv-head .sv-name{font-weight:700; font-size:18px;}
+  .sv-head .sv-remain{font-size:15px; color:#6b6f74; white-space:nowrap;}
+  /* 進み具合：1マス＝1問。答えるたびに自分の駒が進む */
+  .sv-track{display:flex; margin:0 0 24px; padding-left:1px;}
+  .sv-sq{flex:1 1 0; min-width:0; height:36px; margin-left:-1px; border:2px solid var(--asphalt); background:#EDEAE0; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:700; color:#8d8a7e;}
+  .sv-sq svg{width:auto; height:72%;}
+  .sv-sq:first-child{border-radius:10px 0 0 10px;} .sv-sq:last-child{border-radius:0 10px 10px 0;}
+  .sv-sq.past{background:#F3CF8E; color:#8a6420;}
+  .sv-title{font-size:24px; font-weight:700; margin:0 0 6px;}
+  .sv-note{font-size:16px; color:#6b6f74; margin:0 0 8px;}
+  .sv-q{border:0; margin:0; padding:20px 0; border-bottom:1px solid #EDEAE0; min-width:0;}
+  .sv-q:last-child{border-bottom:0;}
+  .sv-q .sv-qtext{margin:0 0 12px; font-size:19px; font-weight:700; line-height:1.55;}
+  .sv-q.miss .sv-qtext{color:#B23A24;}
+  #screen-survey, .sv-card{word-break:auto-phrase;}
+  button.ghost:disabled{opacity:0.4; cursor:not-allowed;}
+  .sv-draft{display:inline-block; font-size:13px; font-weight:700; color:#7a5200; background:#FFF0CF; border:1px solid var(--amber); border-radius:6px; padding:1px 8px; margin-left:8px; vertical-align:2px;}
+  .sv-opts{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px;}
+  .sv-opts.list{grid-template-columns:1fr;}
+  .sv-opt{position:relative; display:flex; align-items:center; gap:10px; min-height:50px; padding:10px 14px; border:1.5px solid #ddd8cc; border-radius:10px; background:#FCFBF8; font-size:17px; line-height:1.45; cursor:pointer; overflow-wrap:anywhere;}
+  .sv-opt input{position:absolute; opacity:0; width:100%; height:100%; left:0; top:0; margin:0; cursor:pointer;}
+  .sv-opt .sv-dot{flex:none; width:18px; height:18px; border-radius:50%; border:2px solid #a9a698; background:#fff;}
+  .sv-opt:has(input:checked){border-color:var(--rail); background:#E8F3F0; box-shadow:0 0 0 1px var(--rail) inset;}
+  .sv-opt:has(input:checked) .sv-dot{border-color:var(--rail); background:radial-gradient(var(--rail) 0 45%, #fff 50%);}
+  .sv-opt:has(input:focus-visible), .sv-num:has(input:focus-visible){outline:3px solid var(--amber); outline-offset:2px;}
+  /* 5段階：両端に矢印のある線の上に、5つの四角を並べる */
+  .sv-line{--box:34px; --tick:12px; position:relative; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); max-width:1150px; margin:0 auto;}
+  .sv-line::before, .sv-line::after{content:''; position:absolute; bottom:calc(var(--box) + var(--tick) + 1px); z-index:1; pointer-events:none;}
+  .sv-line::before{left:calc(10% - 24px); right:calc(10% - 24px); height:2px; background:#5c6065;}
+  .sv-line::after{left:calc(10% - 28px); right:calc(10% - 28px); height:12px; margin-bottom:-5px;
+    background:linear-gradient(#5c6065,#5c6065) left center/12px 12px no-repeat, linear-gradient(#5c6065,#5c6065) right center/12px 12px no-repeat;
+    clip-path:polygon(0 50%, 12px 0, 12px 100%, 0 50%, 100% 50%, calc(100% - 12px) 0, calc(100% - 12px) 100%, 100% 50%);}
+  .sv-num{position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; cursor:pointer; border-radius:10px;}
+  .sv-num input{position:absolute; opacity:0; inset:0; width:100%; height:100%; margin:0; cursor:pointer;}
+  .sv-word{width:calc(100% + 16px); text-align:center; font-size:14px; font-weight:700; line-height:1.35; margin-bottom:14px; text-wrap:balance;}
+  .sv-tick{width:2px; height:calc(var(--tick) + 8px); background:#5c6065;}
+  .sv-box{width:var(--box); height:var(--box); border:2.5px solid #5c6065; border-radius:5px; background:#fff; display:flex; align-items:center; justify-content:center;}
+  .sv-num:hover .sv-box{border-color:var(--rail); background:#E8F3F0;}
+  .sv-num:has(input:checked) .sv-box{background:var(--rail); border-color:var(--rail);}
+  .sv-num:has(input:checked) .sv-box::after{content:''; width:28%; height:56%; margin-top:-10%; border:solid #fff; border-width:0 4px 4px 0; transform:rotate(45deg);}
+  .sv-center .sv-title, .sv-center .sv-note, .sv-center .sv-qtext{text-align:center; text-wrap:balance;}
+  .sv-q textarea{width:100%; min-height:90px; border:1.5px solid #ddd8cc; border-radius:10px; padding:10px 12px; font-family:inherit; font-size:17px; background:#FCFBF8; resize:vertical;}
+  .sv-intro{max-width:1100px;}
+  .sv-intro p{margin:0 0 12px; font-size:18px; line-height:1.7;}
+  .sv-agree{display:flex; align-items:center; gap:12px; margin-top:18px; padding:14px 16px; border:1.5px solid #ddd8cc; border-radius:10px; background:#FCFBF8; font-weight:700; font-size:18px; cursor:pointer;}
+  .sv-agree input{width:24px; height:24px; flex:none; accent-color:var(--rail);}
+  .sv-error{color:#B23A24; font-weight:700; font-size:16px; margin-top:14px;}
+  .sv-nav{display:flex; justify-content:space-between; gap:10px; margin-top:20px;}
+  .sv-nav .primary{margin-left:auto;}
+  /* 待機画面・結果画面に出す「答える」の枠 */
+  .sv-card{display:flex; align-items:center; justify-content:space-between; gap:12px 16px; flex-wrap:wrap; text-align:left; margin:14px 0; padding:16px 18px; border:2px solid var(--amber); border-radius:12px; background:#FFF6E5;}
+  .sv-card.done{border-color:#cfd8d5; background:#F4F8F7;}
+  .sv-card .sv-ct{font-weight:700; font-size:18px;}
+  .sv-card .sv-cs{font-size:15px; color:#5c6065; margin-top:2px;}
+  .trouble{margin-top:16px; font-size:15px; color:#5c6065; text-align:left; width:100%;}
+  .trouble summary{cursor:pointer;}
+  .trouble .tb{display:flex; flex-wrap:wrap; gap:8px; margin:8px 0;}
+  .trouble button{border:1.5px solid #b9b5a8; background:#fff; border-radius:8px; padding:8px 12px; font-family:inherit; font-size:14px; cursor:pointer;}
+  .research-row{display:flex; align-items:center; gap:10px; margin:16px 0 2px; font-size:17px; font-weight:700; cursor:pointer;}
+  .research-row input{width:22px; height:22px; accent-color:var(--rail);}
+  .preview-bar{display:flex; align-items:center; gap:8px 12px; flex-wrap:wrap; margin-bottom:14px; padding:10px 14px; border-radius:10px; background:var(--asphalt); color:#fff; font-size:15px;}
+  .preview-bar span{flex:1 1 220px;}
+  .preview-bar button{border:1px solid rgba(255,255,255,0.6); background:transparent; color:#fff; border-radius:8px; padding:7px 12px; font-family:inherit; font-size:14px; cursor:pointer;}
+  @media (max-width: 480px){
+    .sv-opts{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .sv-opts.list{grid-template-columns:minmax(0,1fr);}
+    .sv-opt{padding:10px; gap:8px; font-size:16px;}
+    .sv-title{font-size:22px;}
+    .sv-sq span{display:none;}
+  }
+  /* ---- ルームコードとセッション番号（ゲームが始まってからずっと表示） ---- */
+  .head-left{display:flex; align-items:center; gap:4px 18px; flex-wrap:wrap;}
+  .room-chip{padding:4px 14px; border:2px solid var(--asphalt); border-radius:10px; background:#fff; font-size:16px; font-weight:700; white-space:nowrap;}
+  .room-chip b{font-family:'Oswald',sans-serif; font-size:24px; letter-spacing:0.12em; margin-left:6px;}
+  .session-label{font-size:22px; font-weight:700; white-space:nowrap;}
+  .game-title{font-weight:700; font-size:20px; margin-bottom:8px;}
+  /* ---- このターンの選択：自分のカードを一番上に大きく、ほかの人は下に横並び ---- */
+  .choice-grid{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));}
+  .p-choice.mine{grid-column:1 / -1; padding:16px; background:#fff; border-color:var(--asphalt);}
+  .p-choice.mine .pname{font-size:23px;}
+  .p-choice.mine .modebtns{gap:12px;}
+  .p-choice.mine .modebtn{padding:16px 0 12px; border-radius:12px; border-width:2px;}
+  .p-choice.mine .mode-icon{height:80px;} .p-choice.mine .mode-img.train{height:80px;} .p-choice.mine .mode-img.car{height:58px;}
+  .p-choice.mine .mode-label{font-size:24px;}
+  .p-choice .state{font-size:17px; color:#5c6065;} .p-choice.picked{border-color:#9CC8BC; background:#F1F8F6;} .p-choice.picked .state{color:var(--rail); font-weight:700;}
+  @media (min-width: 481px){
+    .choice-grid{grid-template-columns:repeat(auto-fit,minmax(175px,1fr));}
+    .sq{width:var(--sq,80px); height:var(--sq,80px);}
+    /* 同じマスに5人以上いるときは、駒を小さくして枠の中に収める */
+    .sq.crowd{gap:1px; padding:2px;} .sq.crowd .token{width:22px; height:22px; border-width:2px;} .sq.crowd .token.star{width:26px; height:26px;}
+  }
+  @media (max-width: 480px){ .sq{width:var(--sq,56px); height:var(--sq,56px);} }
+  @media (min-width: 900px){
+    .track{max-height:440px;} .sq{gap:5px;} .token{width:36px; height:36px;} .token.star{width:46px; height:46px; margin:-3px;}
+    .sq.crowd .token{width:29px; height:29px;} .sq.crowd .token.star{width:35px; height:35px; margin:-3px;}
+  }
+  @media (max-width: 480px){ .choice-grid{gap:10px;} .p-choice:not(.mine){padding:12px 10px;} .p-choice:not(.mine) .pname{font-size:15.5px; gap:5px;} }
+  /* ---- 結果画面 ---- */
+  .rank-card{padding:12px 14px; gap:12px;}
+  .rank-name{font-size:20px; width:auto; flex:1 1 0; min-width:0;}
+  .rank-icons{display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:4px; order:5; flex:1 1 100%; overflow:visible;}
+  .rank-icons > span{display:flex; flex-direction:column; align-items:center;}
+  .rank-icons .ri{height:30px; display:flex; align-items:flex-end;}
+  .rank-icons .ri img{max-width:100%;}
+  .rank-icons b{font-family:'Oswald',sans-serif; font-size:16px; font-weight:600; color:#3F4348;}
+  .rank-stats{order:6; flex:1 1 100%; display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:0; padding:0; text-align:left; font-size:16px; color:var(--ink);}
+  .rank-stats small{display:block; font-size:14px; color:#5c6065;}
+  .rank-stats b{font-family:'Oswald',sans-serif; font-size:21px; font-weight:600;}
+  .chart-title{font-size:18px; color:#3F4348; margin:20px 0 10px;}
+  .bar-label{width:126px; font-size:17px;}
+  .bar-track{height:24px;}
+  .bar-val{width:88px; font-size:18px;}
+  .social-box{margin-top:0; background:linear-gradient(135deg,#8B4C8C,#5D3A8C); border-radius:16px; padding:20px; text-align:center; color:#fff;}
+  .social-box .s1{font-size:18px; font-weight:700;} .social-box .s2{font-family:'Oswald',sans-serif; font-size:48px; font-weight:700; line-height:1.25;} .social-box .s2 small{font-size:24px; margin-left:8px;} .social-box .s3{font-size:16px;}
+  .finish-btns{display:flex; gap:12px; flex-wrap:wrap; justify-content:center;}
+  .rec{font-weight:700; line-height:1.6;} .rec.saved{color:var(--rail);} .rec.failed{color:#B23A24;}
+  @media (max-width: 480px){ .rank-name{flex:1 1 0;} .rank-stats{font-size:15px;} .bar-label{width:112px; font-size:16px;} .turn-banner{flex-wrap:wrap; gap:6px;} .session-label{flex:1 1 100%; font-size:17px;} }
+  /* ---- PC：横幅いっぱいに使い、文字とボタンを大きくする ---- */
+  @media (min-width: 900px){
+    .trouble{font-size:19px;} .trouble button{font-size:18px; padding:10px 16px;}
+    .head-left{gap:4px 28px;}
+    .room-chip{font-size:20px; padding:4px 18px;} .room-chip b{font-size:32px;}
+    .session-label{font-size:34px;}
+    .turn-banner{padding:18px 28px;} .turn-banner .t-num{font-size:44px;}
+    #onlineControls, #localControls, #resultCard .next-row, #screen-end .end-btns{justify-content:center;} #onlineControls .hint, #resultWaitHint, #endWaitHint{width:100%; text-align:center;}
+    #screen-finish{padding:44px;} #finishBody{font-size:27px !important;} #finishCount, .rec{font-size:23px;}
+    .game-title{font-size:27px;} .hint{font-size:19px;}
+    #screen-game button.primary, #screen-end button.primary, #screen-survey .sv-nav button, .finish-btns button, .sv-card button.primary{font-size:23px; padding:18px 36px;}
+    #screen-end button.ghost{font-size:20px; padding:16px 28px;}
+    .choice-grid{grid-template-columns:repeat(var(--cols,4),minmax(0,1fr)); gap:16px;}
+    .p-choice{padding:18px;} .p-choice .pname{font-size:24px;} .p-choice .state{font-size:21px;}
+    .modebtn{border-width:2px;} .mode-icon{height:80px;} .mode-img.train{height:80px;} .mode-img.car{height:58px;} .mode-label{font-size:24px;} #screen-game button.ghost{font-size:20px; padding:16px 26px;}
+    .p-choice.mine{padding:22px;} .p-choice.mine .pname{font-size:30px;} .p-choice.mine .modebtns{gap:20px;}
+    .p-choice.mine .modebtn{padding:20px 0 14px;}
+    .p-choice.mine .mode-icon{height:104px;} .p-choice.mine .mode-img.train{height:104px;} .p-choice.mine .mode-img.car{height:75px;}
+    .p-choice.mine .mode-label{font-size:30px;}
+    #resultList{display:grid; grid-template-columns:repeat(var(--cols,4),minmax(0,1fr)); gap:16px;}
+    #resultList .result-row{flex-wrap:wrap; gap:10px 12px; padding:16px 20px; border:1px solid #E0DCD0; border-radius:12px; background:#FCFBF8;}
+    #resultList .rr-name{flex:1 1 calc(100% - 40px); font-size:26px; font-weight:700;} #resultList .badge{font-size:24px;} #resultList .rr-pos{width:auto; margin-left:auto; font-size:21px; color:#3F4348;}
+    #reflectionBox > div:first-child{font-size:24px !important; text-align:center;}
+    .reflect-row{gap:60px;} .reflect-btn{width:112px; height:112px;} .reflect-btn svg{width:74px; height:74px;} .reflect-label{font-size:20px; width:200px;}
+    #endTitle{font-size:36px !important;} .sub{font-size:21px;}
+    .rank-card{flex-wrap:nowrap; padding:14px 22px; gap:16px; margin-bottom:10px;}
+    .rank-num{font-size:34px; width:44px;}
+    .rank-name{flex:0 0 250px; font-size:26px;}
+    .rank-icons{order:0; flex:1 1 auto; gap:8px;} .rank-icons .ri{height:42px;} .rank-icons b{font-size:21px;}
+    .rank-stats{order:0; flex:0 0 470px; padding-left:24px; border-left:2px solid #E0DCD0; font-size:20px; gap:16px;}
+    .rank-stats small{font-size:18px;} .rank-stats b{font-size:31px;}
+    .chart-pair{display:grid; grid-template-columns:1fr 1fr; gap:0 56px;}
+    .chart-title{font-size:24px; margin:28px 0 14px;}
+    .bar-row{margin-bottom:12px; gap:14px;} .bar-label{width:210px; font-size:22px; gap:9px;} .bar-track{height:34px; border-radius:8px;} .bar-fill{border-radius:8px;} .bar-val{width:116px; font-size:26px;}
+    .social-box{padding:26px;} .social-box .s1{font-size:24px;} .social-box .s2{font-size:68px;} .social-box .s2 small{font-size:34px;} .social-box .s3{font-size:20px;}
+    .sv-card{padding:22px 28px;} .sv-card .sv-ct{font-size:27px;} .sv-card .sv-cs{font-size:20px;}
+    #screen-survey{padding:28px 36px;}
+    .sv-head .sv-name{font-size:26px;} .sv-head .sv-remain{font-size:23px;}
+    .sv-track{margin-bottom:34px;} .sv-sq{height:64px; font-size:24px;} .sv-sq svg{height:76%;}
+    .sv-title{font-size:36px; margin-bottom:10px;} .sv-note{font-size:22px;}
+    .sv-q{padding:24px 0;} .sv-q .sv-qtext{font-size:27px; margin-bottom:16px;} .sv-draft{font-size:18px;}
+    .sv-line{--box:46px; --tick:16px;} .sv-word{font-size:22px; margin-bottom:16px; white-space:nowrap;}
+    .sv-opts{grid-template-columns:repeat(var(--cols,4),minmax(0,290px)); gap:14px;} .sv-opts.list{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .sv-opts.list .sv-opt:last-child:nth-child(odd){grid-column:1 / -1;}
+    .sv-opt{font-size:23px; min-height:72px; padding:12px 18px; border-width:2px; gap:12px;} .sv-opt .sv-dot{width:24px; height:24px;}
+    .sv-intro p{font-size:25px;} .sv-agree{font-size:25px; padding:20px 24px;} .sv-agree input{width:32px; height:32px;}
+    .sv-q textarea{font-size:23px; min-height:120px;} .sv-error{font-size:22px; text-align:center;}
+  }
   @media (max-width: 480px){
     /* 駒：マスが小さいので、同じマスに何人いても枠内に収まるよう少し重ねて並べる */
     .sq{ gap:0; padding:3px; }
@@ -211,25 +378,28 @@
     .reflect-btn{ width:68px; height:68px; }
     .reflect-btn svg{ width:44px; height:44px; }
     .reflect-label{ width:92px; font-size:13px; white-space:normal; }
-    /* 順位カード：アイコン列を2段目に回して、名前と成績を1段目に収める */
-    .rank-card{ flex-wrap:wrap; }
     /* 結果の1行：名前を1段目、進んだマス数と現在地を2段目に */
     .result-row{ flex-wrap:wrap; row-gap:6px; }
     .rr-name{ flex:1 1 calc(100% - 40px); font-size:20px; }
     .result-row .badge{ font-size:16px; padding:4px 12px; margin-left:30px; }
     .rr-pos{ width:auto; margin-left:auto; font-size:16px; }
-    .rank-name{ width:auto; flex:1 1 0; min-width:0; }
-    .rank-icons{ order:5; flex:1 1 100%; }
-    .rank-stats{ order:6; flex:1 1 100%; text-align:left; margin-left:0; padding-left:0; font-size:13px; }
+    .rank-card{ flex-wrap:wrap; }
   }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 </head>
 <body>
 <div class="wrap">
+  <div id="previewBar" class="preview-bar hidden">
+    <span id="previewText"></span>
+    <button type="button" id="previewSkipBtn" onclick="previewSkipTurns(false)"></button>
+    <button type="button" id="previewSkipAllBtn" onclick="previewSkipTurns(true)"></button>
+    <button type="button" id="previewExitBtn" onclick="location.reload()"></button>
+  </div>
   <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
-    <h1 id="appTitleEl">交通すごろく</h1>
+    <div class="head-left"><h1 id="appTitleEl">交通すごろく</h1><div id="roomChip" class="room-chip hidden"></div></div>
     <div style="display:flex; gap:8px;">
       <button class="ghost" id="zoomToggleBtn" style="padding:8px 16px; font-size:13px;" onclick="cycleZoom()">表示 100%</button>
       <button class="ghost" id="langToggleBtn" style="padding:8px 16px; font-size:13px;" onclick="toggleLang()">EN</button>
@@ -262,13 +432,14 @@
       <button class="ghost" id="btn_modeLocal" onclick="setMode('local')">ローカルで遊ぶ</button>
       <button class="ghost" id="btn_modeHost" onclick="setMode('online-host')">オンラインでルームを作る（ホスト）</button>
       <button class="ghost" id="btn_modeJoin" onclick="setMode('online-join')">オンラインでルームに参加する</button>
+      <button class="ghost" id="btn_preview" onclick="startPreview()">見本（1人で流れを確認）</button>
     </div>
 
     <div id="onlineJoinBox" class="hidden" style="margin-bottom:18px; padding:14px; background:#f7f7f7; border-radius:10px;">
       <div style="font-weight:700; margin-bottom:8px; font-size:16px;" id="txt_enterCode">ルームコードを入力</div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <input type="text" id="joinCodeInput" placeholder="例：1234" inputmode="numeric" style="padding:8px; flex:0 0 140px; width:140px; font-size:16px;">
-        <input type="text" id="joinNameInput" placeholder="あなたの名前（必須）" style="padding:8px; flex:1 1 180px; min-width:0; font-size:16px;">
+        <input type="text" id="joinCodeInput" placeholder="例：1234" inputmode="numeric" maxlength="4" style="padding:8px; flex:0 0 140px; width:140px; font-size:16px;">
+        <input type="text" id="joinNameInput" maxlength="20" placeholder="ニックネーム（必須）" style="padding:8px; flex:1 1 180px; min-width:0; font-size:16px;">
         <button class="primary" id="btn_searchCode" onclick="joinRoom()">参加する</button>
       </div>
     </div>
@@ -282,6 +453,10 @@
       </div>
       <div style="font-weight:700; margin-bottom:10px; font-size:18px;" id="txt_playerNameTitle">② プレイヤー名（任意）</div>
       <div id="playerInputs"></div>
+      <div id="researchBox" class="hidden">
+        <label class="research-row"><input type="checkbox" id="researchToggle" checked><span id="txt_researchToggle"></span></label>
+        <div class="hint" id="txt_researchHint"></div>
+      </div>
       <div style="margin-top:18px;">
         <button class="primary" id="startBtn" onclick="startGame()">ゲーム開始 → 1ターン目</button>
       </div>
@@ -292,9 +467,31 @@
       <div style="font-size:38px; font-weight:800; letter-spacing:6px;" id="roomCodeText"></div>
       <div style="font-size:13px; color:#666; margin-top:8px;" id="txt_shareHint">他の参加者に同じURLとこのコードを伝え、「オンラインでルームに参加する」から入ってもらってください</div>
       <div id="roomPlayersStatus" style="margin-top:12px;"></div>
+      <div id="preSurveyBox"></div>
       <button class="primary" id="hostBeginBtn" style="margin-top:14px;" onclick="hostBeginGame()">ゲームを開始する</button>
       <div id="waitingForHostHint" class="hidden" style="margin-top:14px; color:#666; font-size:14px;" data-i18n="waitingHostHint">ホストが「ゲームを開始する」を押すと、全員のゲーム画面が始まります</div>
+      <div id="waitTrouble"></div>
     </div>
+  </div>
+
+  <!-- SURVEY -->
+  <div id="screen-survey" class="hidden card">
+    <div class="sv-head"><div class="sv-name" id="svName"></div><div class="sv-remain" id="svRemain"></div></div>
+    <div class="sv-track" id="svTrack" aria-hidden="true"></div>
+    <div id="svBody"></div>
+    <div class="sv-error hidden" id="svError" role="alert"></div>
+    <div class="sv-nav">
+      <button type="button" class="ghost" id="svBack" onclick="surveyBack()"></button>
+      <button type="button" class="primary" id="svNext" onclick="surveyNext()"></button>
+    </div>
+  </div>
+
+  <!-- FINISH -->
+  <div id="screen-finish" class="hidden card" style="text-align:center;">
+    <h2 class="sv-title" id="finishTitle"></h2>
+    <p id="finishBody" style="font-size:19px; line-height:1.7;"></p>
+    <div id="finishCount" style="color:#6b6f74;"></div>
+    <div id="finishHost" style="margin-top:20px;"></div>
   </div>
 
   <!-- GAME -->
@@ -310,6 +507,7 @@
         <div id="periodIcon" style="font-size:64px; line-height:1;"></div>
         <div class="t-period disp" id="periodLabel">MORNING RUSH</div>
       </div>
+      <div class="session-label disp" id="sessionLabel"></div>
     </div>
 
     <div class="card">
@@ -319,7 +517,7 @@
     </div>
 
     <div class="card" id="choiceCard">
-      <div style="font-weight:700; margin-bottom:4px; font-size:18px;" id="choiceCardTitle">このターンの選択</div>
+      <div class="game-title" id="choiceCardTitle">このターンの選択</div>
       <div class="hint" id="localHint" style="margin-bottom:10px;" data-i18n="localHint">全員が選び終えたら「このターンを確定」を押してください</div>
       <div class="choice-grid" id="choiceGrid"></div>
       <div id="localControls" style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
@@ -327,18 +525,20 @@
         <button class="ghost" id="btn_resetChoices" onclick="resetChoices()">選択をリセット</button>
       </div>
       <div id="onlineControls" class="hidden" style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;"></div>
+      <div id="choiceTrouble"></div>
     </div>
 
     <div id="resultCard" class="card hidden">
-      <div style="font-weight:700; margin-bottom:8px; font-size:18px;" id="resultTitle">結果</div>
+      <div class="game-title" id="resultTitle">結果</div>
       <div id="resultList"></div>
       <div id="reflectionBox" style="margin-top:18px; padding:14px; background:rgba(255,255,255,0.6); border-radius:12px;">
         <div style="font-weight:700; font-size:15px; margin-bottom:10px;" data-i18n="reflectionPrompt">今回の選択を振り返ってみると？</div>
         <div id="reflectionButtons" style="display:flex; gap:24px; justify-content:center; flex-wrap:wrap;"></div>
       </div>
-      <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+      <div class="next-row" style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
         <button class="primary" id="nextBtn" onclick="nextTurn()">次のターンへ →</button>
       </div>
+      <div id="resultTrouble"></div>
     </div>
   </div>
 
@@ -351,18 +551,22 @@
     </div>
     <h1 style="font-size:20px;" id="endTitle">結果発表</h1>
     <div class="sub" data-i18n="endSubtitle">あなたの選択が、渋滞・CO₂・出費にどれだけ影響したかを振り返ってみましょう</div>
+    <div id="endSurveyBox" class="hidden"></div>
     <div id="endRanking"></div>
-    <div class="chart-title" data-i18n="chartCo2">最終 CO₂ 合計 (kg)</div>
-    <div id="endCo2Chart"></div>
-    <div class="chart-title" data-i18n="chartMoney">最終 出費 合計 (円)</div>
-    <div id="endMoneyChart"></div>
+    <div class="chart-pair">
+      <div><div class="chart-title" data-i18n="chartCo2">最終 CO₂ 合計 (kg)</div><div id="endCo2Chart"></div></div>
+      <div><div class="chart-title" data-i18n="chartMoney">最終 出費 合計 (円)</div><div id="endMoneyChart"></div></div>
+    </div>
     <div class="chart-title" data-i18n="chartSocial">このセッションの社会全体のCO₂排出量</div>
     <div id="endSocialCo2Chart"></div>
-    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+    <div class="end-btns" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:20px;">
       <button class="primary" id="btn_downloadCsv" onclick="downloadExcel()">Excelでダウンロード（全セッション分）</button>
       <button class="ghost" id="replayBtn" onclick="newSession()">もう一度プレイする</button>
       <button class="ghost" id="setupReplayBtn" onclick="newSessionWithSetup()">プレイヤー構成を変えてもう一度</button>
+      <button class="primary hidden" id="toPostBtn" onclick="goToPost()"></button>
     </div>
+    <div id="endWaitHint" class="hint"></div>
+    <div id="endTrouble"></div>
   </div>
 </div>
 
@@ -719,6 +923,262 @@ const I18N = {
   }
 };
 
+// ============================================================
+// ★ アンケートの質問（ここだけ書き換えれば、画面にもExcelにも反映される）
+//   ・質問を消す    → 下の pre / session / post の items から、その名前を消す
+//   ・質問を足す    → items に1つ書き足して、出したい場所の items に名前を入れる
+//   ・文を変える    → ja / en / vi の文を書き換える
+//   ・type          → choice＝1つ選ぶ、scale＝5段階、text＝自由記述
+//   ・draft:true    → まだ案の質問（見本モードのときだけ「案」と表示される）
+//   ・optional:true → 答えなくても次に進める
+//   ※ ベトナム語は仮訳。使う前に確認が必要
+// ============================================================
+const SURVEY = {
+  version: '2026-12-25 案',
+  pre: [
+    { intro:true },
+    { title:{ja:'あなたについて', en:'About you', vi:'Về bạn'}, items:['grade','commute','license','drive'] },
+    { title:{ja:'交通についての考え', en:'Your views on transport', vi:'Suy nghĩ của bạn về giao thông'}, note:'town', items:['PN1','PN2','PN3','PN4','PN5','PN6'] },
+    { title:{ja:'周りの人について', en:'People around you', vi:'Về những người xung quanh bạn'}, items:['SN1','SN2'] }
+  ],
+  session: [
+    { title:{ja:'今回のセッションについて', en:'About this session', vi:'Về lượt chơi vừa rồi'}, items:['strategy','strategy_reason'] }
+  ],
+  post: [
+    { title:{ja:'交通についての考え', en:'Your views on transport', vi:'Suy nghĩ của bạn về giao thông'}, note:'town', items:['PN1','PN2','PN3','PN4','PN5','PN6'] },
+    { title:{ja:'周りの人について', en:'People around you', vi:'Về những người xung quanh bạn'}, items:['SN1','SN2'] },
+    { title:{ja:'ゲームについて', en:'About the game', vi:'Về trò chơi'}, items:['fun','clear'] }
+  ],
+  // 最初の説明文。倫理審査で承認された文章がある場合は、それに差し替える
+  intro: {
+    draft:true,
+    title:{ja:'はじめに', en:'Before you start', vi:'Trước khi bắt đầu'},
+    body:{
+      ja:['このゲームとアンケートは、筑波大学 公共心理研究室の研究で使います。',
+          '聞くのは、学年、ふだんの移動、交通についての考えです。名前やメールアドレスは聞きません。',
+          'ゲームで選んだカードも記録します。',
+          '答えたくないときは、途中でやめることができます。'],
+      en:['This game and survey are used for research by the Public Psychology Laboratory, University of Tsukuba.',
+          'We ask about your school year, how you usually travel, and your views on transport. We do not ask for your name or email address.',
+          'The cards you choose in the game are also recorded.',
+          'You may stop at any time if you do not wish to answer.'],
+      vi:['Trò chơi và khảo sát này được dùng cho nghiên cứu của Phòng nghiên cứu Tâm lý học công cộng, Đại học Tsukuba.',
+          'Chúng tôi hỏi về năm học, cách di chuyển hằng ngày và suy nghĩ của bạn về giao thông. Chúng tôi không hỏi tên hay địa chỉ email.',
+          'Các thẻ bạn chọn trong trò chơi cũng được ghi lại.',
+          'Bạn có thể dừng lại bất cứ lúc nào nếu không muốn trả lời.']
+    },
+    agree:{ja:'内容を読み、参加することに同意します', en:'I have read the above and agree to take part', vi:'Tôi đã đọc nội dung trên và đồng ý tham gia'}
+  },
+  notes: {
+    town:{ja:'「まち」は小学校区レベルを指します。', en:'"Community" means an area about the size of an elementary school district.', vi:'"Khu vực mình sống" là phạm vi khoảng bằng khu vực tuyển sinh của một trường tiểu học.'}
+  },
+  // 5段階の質問の言葉（左から1、真ん中が3、右が5として記録する）
+  scale: {
+    1:{ja:'全くそう思わない', en:'Strongly disagree', vi:'Hoàn toàn không đồng ý'},
+    3:{ja:'どちらとも言えない', en:'Neither', vi:'Trung lập'},
+    5:{ja:'とてもそう思う', en:'Strongly agree', vi:'Hoàn toàn đồng ý'}
+  },
+  items: {
+    grade:{ type:'choice', q:{ja:'学年を教えてください', en:'What year are you in?', vi:'Bạn đang học năm nào?'}, options:[
+      ['hs',{ja:'高校生', en:'High school', vi:'Học sinh THPT'}],
+      ['b1',{ja:'大学1年', en:'University 1st year', vi:'Đại học năm 1'}],
+      ['b2',{ja:'大学2年', en:'University 2nd year', vi:'Đại học năm 2'}],
+      ['b3',{ja:'大学3年', en:'University 3rd year', vi:'Đại học năm 3'}],
+      ['b4',{ja:'大学4年', en:'University 4th year', vi:'Đại học năm 4'}],
+      ['b5',{ja:'大学5年以上', en:'University 5th year or above', vi:'Đại học năm 5 trở lên'}],
+      ['m', {ja:'修士課程', en:'Master\'s student', vi:'Học viên cao học'}],
+      ['d', {ja:'博士課程', en:'Doctoral student', vi:'Nghiên cứu sinh'}],
+      ['other',{ja:'その他', en:'Other', vi:'Khác'}] ] },
+    commute:{ type:'choice', q:{ja:'あなたが通学する際に用いる，最も長距離で頻度が高い交通手段はなんですか？', en:'Which mode of transport do you use most often and for the longest distance when going to school?', vi:'Khi đi học, bạn dùng phương tiện nào thường xuyên nhất và cho quãng đường dài nhất?'}, options:[
+      ['walk',{ja:'徒歩', en:'Walking', vi:'Đi bộ'}],
+      ['bicycle',{ja:'自転車', en:'Bicycle', vi:'Xe đạp'}],
+      ['bus',{ja:'バス', en:'Bus', vi:'Xe buýt'}],
+      ['rail',{ja:'鉄道', en:'Train', vi:'Tàu điện, tàu hỏa'}],
+      ['car',{ja:'クルマ', en:'Car', vi:'Ô tô'}],
+      ['motorbike',{ja:'バイク', en:'Motorbike', vi:'Xe máy'}],
+      ['other',{ja:'その他', en:'Other', vi:'Khác'}] ] },
+    license:{ type:'choice', q:{ja:'クルマの免許を保有していますか？', en:'Do you have a car driving licence?', vi:'Bạn có giấy phép lái xe ô tô không?'}, options:[
+      ['have',{ja:'持っている', en:'Yes', vi:'Có'}],
+      ['plan',{ja:'今後取得予定', en:'Planning to get one', vi:'Dự định sẽ lấy'}],
+      ['none',{ja:'取得予定もなし', en:'No, and no plan to', vi:'Không có và không có dự định'}] ] },
+    drive:{ type:'choice', showIf:['license','have'], q:{ja:'普段，1週間のうち平均何日クルマ・バイクを運転しますか？', en:'On average, how many days a week do you drive a car or ride a motorbike?', vi:'Trung bình một tuần bạn lái ô tô hoặc xe máy bao nhiêu ngày?'}, options:[
+      ['0',{ja:'運転しない', en:'I do not drive', vi:'Không lái'}],
+      ['1',{ja:'1日', en:'1 day', vi:'1 ngày'}],
+      ['2',{ja:'2日', en:'2 days', vi:'2 ngày'}],
+      ['3',{ja:'3日', en:'3 days', vi:'3 ngày'}],
+      ['4',{ja:'4日', en:'4 days', vi:'4 ngày'}],
+      ['5',{ja:'5日', en:'5 days', vi:'5 ngày'}],
+      ['6',{ja:'6日', en:'6 days', vi:'6 ngày'}],
+      ['7',{ja:'毎日', en:'Every day', vi:'Mỗi ngày'}] ] },
+    PN1:{ type:'scale', q:{ja:'まちに良いバス，電車ネットワークを作っていかなければならないと思いますか？', en:'Do you think we must build good bus and train networks in our community?', vi:'Bạn có nghĩ rằng chúng ta phải xây dựng mạng lưới xe buýt, tàu điện tốt cho khu vực mình sống không?'} },
+    PN2:{ type:'scale', q:{ja:'もっと良いまちにするためには，良いバス，電車が必要だと思いますか？', en:'Do you think good buses and trains are necessary to make our community better?', vi:'Bạn có nghĩ rằng cần có xe buýt, tàu điện tốt để khu vực mình sống trở nên tốt hơn không?'} },
+    PN3:{ type:'scale', q:{ja:'できるだけ，バス，電車を利用しなければならないと思いますか？', en:'Do you think you must use buses and trains as much as possible?', vi:'Bạn có nghĩ rằng mình phải sử dụng xe buýt, tàu điện nhiều nhất có thể không?'} },
+    PN4:{ type:'scale', q:{ja:'バス，電車を良くするためには，バス，電車をもっと使うことが必要だと思いますか？', en:'Do you think using buses and trains more is necessary to improve them?', vi:'Bạn có nghĩ rằng cần sử dụng xe buýt, tàu điện nhiều hơn để cải thiện xe buýt, tàu điện không?'} },
+    PN5:{ type:'scale', q:{ja:'できるだけ，クルマの利用を控えなければならないと思いますか？', en:'Do you think you must refrain from using cars as much as possible?', vi:'Bạn có nghĩ rằng mình phải hạn chế sử dụng ô tô nhiều nhất có thể không?'} },
+    PN6:{ type:'scale', q:{ja:'バス，電車を良くするためには，クルマを控えることが必要だと思いますか？', en:'Do you think refraining from using cars is necessary to improve buses and trains?', vi:'Bạn có nghĩ rằng cần hạn chế sử dụng ô tô để cải thiện xe buýt, tàu điện không?'} },
+    SN1:{ type:'scale', draft:true, q:{ja:'周りの人々は，クルマを控えてバスや電車を利用している', en:'People around me refrain from using cars and use buses or trains.', vi:'Những người xung quanh tôi hạn chế đi ô tô và sử dụng xe buýt, tàu điện.'} },
+    SN2:{ type:'scale', draft:true, q:{ja:'周りの人々は，クルマを控えるべきだと考えている', en:'People around me think that car use should be limited.', vi:'Những người xung quanh tôi cho rằng nên hạn chế đi ô tô.'} },
+    strategy:{ type:'choice', list:true, q:{ja:'あなたの考え方に一番近いものを、1つ選んでください', en:'Choose the one that is closest to how you played', vi:'Hãy chọn một câu gần nhất với cách chơi của bạn'}, options:[
+      ['A',{ja:'電車中心に，柔軟に対応した', en:'I mainly used the train and adapted flexibly', vi:'Tôi chủ yếu đi tàu điện và ứng biến linh hoạt'}],
+      ['B',{ja:'クルマ中心に，たまに電車で出し抜こうとした', en:'I mainly used the car and sometimes tried to outsmart others with the train', vi:'Tôi chủ yếu đi ô tô và đôi khi dùng tàu điện để vượt người khác'}],
+      ['C',{ja:'勝とうと思って，その都度戦略を変えた', en:'I wanted to win, so I changed my strategy each time', vi:'Tôi muốn thắng nên thay đổi chiến lược theo từng lúc'}],
+      ['D',{ja:'電車を使うことを基本とした', en:'Using the train was my basic rule', vi:'Tôi lấy việc đi tàu điện làm nguyên tắc cơ bản'}],
+      ['E',{ja:'みんなのことを考えて電車を使った', en:'I used the train thinking of everyone', vi:'Tôi đi tàu điện vì nghĩ cho mọi người'}],
+      ['F',{ja:'特に意識せず，気づけばクルマを多く使っていた', en:'Without really thinking about it, I ended up using the car a lot', vi:'Tôi không để ý lắm, đến khi nhận ra thì đã đi ô tô nhiều'}],
+      ['G',{ja:'特にこだわりはなく，その場その場で選んだ', en:'I had no particular policy and chose on the spot', vi:'Tôi không có chủ ý gì đặc biệt, chọn tùy từng lúc'}],
+      ['H',{ja:'電車を中心にしつつ，ここぞという時にクルマで出し抜こうとした', en:'I mainly used the train, but tried to outsmart others with the car at key moments', vi:'Tôi chủ yếu đi tàu điện, nhưng dùng ô tô để vượt người khác vào lúc quan trọng'}],
+      ['I',{ja:'クルマ中心に使い，うまく他の人より進めた', en:'I mainly used the car and managed to get ahead of others', vi:'Tôi chủ yếu đi ô tô và đã tiến xa hơn người khác'}],
+      ['J',{ja:'勝つことを優先して，クルマを多く使った', en:'I put winning first and used the car a lot', vi:'Tôi ưu tiên chiến thắng nên đi ô tô nhiều'}],
+      ['none',{ja:'当てはまるものはない', en:'None of these', vi:'Không có câu nào phù hợp'}] ] },
+    strategy_reason:{ type:'text', optional:true, q:{ja:'理由があれば教えてください（書かなくてもかまいません）', en:'Tell us why, if you like (optional)', vi:'Nếu có lý do, hãy cho chúng tôi biết (không bắt buộc)'} },
+    fun:{ type:'scale', draft:true, q:{ja:'交通すごろくは楽しかったと思いますか？', en:'Do you think the game was fun?', vi:'Bạn có nghĩ rằng trò chơi này vui không?'} },
+    clear:{ type:'scale', draft:true, q:{ja:'ルールは分かりやすかったと思いますか？', en:'Do you think the rules were easy to understand?', vi:'Bạn có nghĩ rằng luật chơi dễ hiểu không?'} }
+  }
+};
+
+// 研究用ルームで遊ぶセッションの回数。変えるときはこの数字だけを書き換える（変えたあとに作ったルームから変わる）
+const TOTAL_SESSIONS = 5;
+
+// ---- アンケートと研究用ルームの画面の文言 ----
+Object.assign(I18N.ja, {
+  modePreview:'見本（1人で流れを確認）',
+  researchToggle:'アンケートを入れる（研究用）',
+  researchHint:'遊ぶだけのときは、チェックを外してください',
+  joinNamePlaceholder:'ニックネーム（必須）', hostNamePlaceholder:'ニックネーム（ホスト・必須）',
+  enterCode:'ルームコードとニックネームを入力', playerNameTitleHost:'② ニックネーム（必須・本名は書かないでください）',
+  alert_nameRequired:'ニックネームを入力してください',
+  svPre:'事前アンケート', svSession:n=>`セッション${n}の質問`, svPost:'事後アンケート',
+  svOpen:'答える', svDone:'回答しました ✓',
+  svPreLead:'ゲームの前に答えてください',
+  svSessionLead:'次に進む前に、このセッションについて1問答えてください',
+  svWaiting:n=>`回答済み ${n.done}/${n.total}人`,
+  svWaitHost:'ホストが次に進めるのを待っています',
+  svHostWaitPre:n=>`全員のアンケート待ち（${n.done}/${n.total}人）`,
+  svBack:'← 戻る', svNext:'次へ →', svSend:'送信する', svSending:'送信中…',
+  svMissing:n=>`答えていない質問が${n}つあります`,
+  svAgreeNeeded:'続けるには、同意のチェックが必要です',
+  svFail:'送信できませんでした。通信を確認して、もう一度「送信する」を押してください。',
+  svDraft:'案', svRemain:n=>`あと${n}問`,
+  hostToPost:'【ホスト】事後アンケートへ進む →',
+  hostNextSession:n=>`【ホスト】セッション${n.next}へ進む →`,
+  sessionOf:n=>`セッション ${n.now} / ${n.total}`,
+  endTitleOf:n=>`セッション${n.now} / ${n.total} の結果`,
+  roomCodeShort:'ルームコード', rkSpend:'出費', rkYen:v=>`${v}円`,
+  troubleEnd:'残りのセッションをやめて、事後アンケートへ進む',
+  troubleEndConfirm:n=>`あと${n}セッション残っています。やめて事後アンケートへ進みますか？`,
+  recSaving:'ゲームの記録を保存しています…',
+  recSaved:'ゲームの記録とアンケートの回答は、研究者用の場所に保存されました ✓',
+  recFailed:'ゲームの記録を保存できませんでした。通信を確認して「もう一度保存する」を押してください。',
+  recRetry:'もう一度保存する',
+  recPreview:'見本のため、記録と回答は保存していません',
+  finishTitle:'ありがとうございました', finishBody:'このあと解説があります。このままお待ちください。',
+  finishClose:'【ホスト】ルームを消して終わる',
+  finishCloseHint:'ニックネームなど、ルームの情報をサーバーから消します。アンケートの回答とゲームの記録は残ります。',
+  finishClosed:'ルームを消しました。この画面は閉じてかまいません。',
+  troubleTitle:'困ったとき（ホスト用）',
+  troubleSeat:'画面を閉じてしまった人がいるときは、その人の席を空けてください。同じルームコードで入り直せます。',
+  troubleSeatBtn:name=>`${name} の席を空ける`,
+  troubleSeatConfirm:name=>`${name} の席を空けます。本人は一度画面を閉じて、同じルームコードで入り直してください。よろしいですか？`,
+  troubleSkip:'全員の回答を待たずに進める',
+  resumed:'前のルームに戻りました',
+  alert_needAuth:'研究用ルームを使うには、Firebaseの「匿名」ログインを有効にする必要があります。設定が終わるまでは「アンケートを入れる」のチェックを外して遊べます。',
+  alert_rulesOpen:'Firebaseのルールが古いままで、誰でも回答を見られる状態です。回答を守るため、研究用ルームは作れません。新しいルールに貼り替えてください。',
+  previewBanner:'見本：ほかの3人は自動で動きます。回答は保存されません。',
+  previewSkip:'8ターン目まで飛ばす', previewSkipAll:'最後のセッションまで飛ばす', previewExit:'見本を終わる'
+});
+Object.assign(I18N.en, {
+  modePreview:'Preview (try the flow alone)',
+  researchToggle:'Include the survey (for research)',
+  researchHint:'Uncheck this if you only want to play',
+  joinNamePlaceholder:'Nickname (required)', hostNamePlaceholder:'Nickname (host, required)',
+  enterCode:'Enter the room code and a nickname', playerNameTitleHost:'② Nickname (required; please do not use your real name)',
+  alert_nameRequired:'Please enter a nickname',
+  svPre:'Pre-game survey', svSession:n=>`Question for Session ${n}`, svPost:'Post-game survey',
+  svOpen:'Answer', svDone:'Answered ✓',
+  svPreLead:'Please answer before the game',
+  svSessionLead:'Please answer one question about this session before moving on',
+  svWaiting:n=>`Answered: ${n.done}/${n.total}`,
+  svWaitHost:'Waiting for the host to continue',
+  svHostWaitPre:n=>`Waiting for everyone's survey (${n.done}/${n.total})`,
+  svBack:'← Back', svNext:'Next →', svSend:'Submit', svSending:'Submitting…',
+  svMissing:n=>`${n} question(s) not answered yet`,
+  svAgreeNeeded:'Please check the consent box to continue',
+  svFail:'Your answers could not be sent. Check your connection and press "Submit" again.',
+  svDraft:'Draft', svRemain:n=>`${n} left`,
+  hostToPost:'[Host] Go to the post-game survey →',
+  hostNextSession:n=>`[Host] Go to Session ${n.next} →`,
+  sessionOf:n=>`Session ${n.now} / ${n.total}`,
+  endTitleOf:n=>`Results of Session ${n.now} / ${n.total}`,
+  roomCodeShort:'Room code', rkSpend:'Spending', rkYen:v=>`¥${v}`,
+  troubleEnd:'Stop here and go to the post-game survey',
+  troubleEndConfirm:n=>`${n} session(s) remain. Stop and go to the post-game survey?`,
+  recSaving:'Saving the game records…',
+  recSaved:'The game records and survey answers have been saved for the researcher ✓',
+  recFailed:'The game records could not be saved. Check your connection and press "Save again".',
+  recRetry:'Save again',
+  recPreview:'This is a preview, so nothing has been saved',
+  finishTitle:'Thank you', finishBody:'An explanation will follow. Please wait on this screen.',
+  finishClose:'[Host] Delete the room and finish',
+  finishCloseHint:'This deletes the room data, including nicknames, from the server. Survey answers and game records are kept.',
+  finishClosed:'The room has been deleted. You can close this screen.',
+  troubleTitle:'Trouble? (for the host)',
+  troubleSeat:'If someone closed their screen, free their seat. They can come back with the same room code.',
+  troubleSeatBtn:name=>`Free ${name}'s seat`,
+  troubleSeatConfirm:name=>`Free ${name}'s seat? They should close the page and join again with the same room code.`,
+  troubleSkip:'Continue without waiting for all answers',
+  resumed:'You are back in your room',
+  alert_needAuth:'To use a research room, "Anonymous" sign-in must be enabled in Firebase. Until then, uncheck "Include the survey" to play.',
+  alert_rulesOpen:'The Firebase rules are still the old ones, so anyone could read the answers. To protect them, a research room cannot be created. Please replace the rules.',
+  previewBanner:'Preview: the other 3 players are automatic. Nothing is saved.',
+  previewSkip:'Skip to the end of turn 8', previewSkipAll:'Skip to the last session', previewExit:'Exit preview'
+});
+Object.assign(I18N.vi, {
+  modePreview:'Xem thử (tự kiểm tra một mình)',
+  researchToggle:'Kèm khảo sát (dùng cho nghiên cứu)',
+  researchHint:'Hãy bỏ chọn nếu bạn chỉ muốn chơi',
+  joinNamePlaceholder:'Biệt danh (bắt buộc)', hostNamePlaceholder:'Biệt danh (chủ phòng, bắt buộc)',
+  enterCode:'Nhập mã phòng và biệt danh', playerNameTitleHost:'② Biệt danh (bắt buộc, vui lòng không dùng tên thật)',
+  alert_nameRequired:'Vui lòng nhập biệt danh',
+  svPre:'Khảo sát trước trò chơi', svSession:n=>`Câu hỏi về Lượt chơi ${n}`, svPost:'Khảo sát sau trò chơi',
+  svOpen:'Trả lời', svDone:'Đã trả lời ✓',
+  svPreLead:'Vui lòng trả lời trước khi chơi',
+  svSessionLead:'Trước khi tiếp tục, vui lòng trả lời một câu hỏi về lượt chơi này',
+  svWaiting:n=>`Đã trả lời: ${n.done}/${n.total} người`,
+  svWaitHost:'Đang chờ chủ phòng tiếp tục',
+  svHostWaitPre:n=>`Đang chờ mọi người trả lời khảo sát (${n.done}/${n.total})`,
+  svBack:'← Quay lại', svNext:'Tiếp →', svSend:'Gửi', svSending:'Đang gửi…',
+  svMissing:n=>`Còn ${n} câu chưa trả lời`,
+  svAgreeNeeded:'Bạn cần đánh dấu đồng ý để tiếp tục',
+  svFail:'Không gửi được câu trả lời. Vui lòng kiểm tra kết nối và nhấn "Gửi" lần nữa.',
+  svDraft:'Bản nháp', svRemain:n=>`Còn ${n} câu`,
+  hostToPost:'[Chủ phòng] Đến khảo sát sau trò chơi →',
+  hostNextSession:n=>`[Chủ phòng] Đến Lượt chơi ${n.next} →`,
+  sessionOf:n=>`Lượt chơi ${n.now} / ${n.total}`,
+  endTitleOf:n=>`Kết quả Lượt chơi ${n.now} / ${n.total}`,
+  roomCodeShort:'Mã phòng', rkSpend:'Chi phí', rkYen:v=>`¥${v}`,
+  troubleEnd:'Dừng ở đây và đến khảo sát sau trò chơi',
+  troubleEndConfirm:n=>`Còn ${n} lượt chơi. Dừng lại và đến khảo sát sau trò chơi?`,
+  recSaving:'Đang lưu dữ liệu trò chơi…',
+  recSaved:'Dữ liệu trò chơi và câu trả lời khảo sát đã được lưu cho nhà nghiên cứu ✓',
+  recFailed:'Không lưu được dữ liệu trò chơi. Vui lòng kiểm tra kết nối và nhấn "Lưu lại".',
+  recRetry:'Lưu lại',
+  recPreview:'Đây là bản xem thử nên không có gì được lưu',
+  finishTitle:'Xin cảm ơn', finishBody:'Sau đây sẽ có phần giải thích. Vui lòng chờ ở màn hình này.',
+  finishClose:'[Chủ phòng] Xóa phòng và kết thúc',
+  finishCloseHint:'Thao tác này xóa thông tin phòng, gồm cả biệt danh, khỏi máy chủ. Câu trả lời khảo sát và dữ liệu trò chơi vẫn được giữ lại.',
+  finishClosed:'Đã xóa phòng. Bạn có thể đóng màn hình này.',
+  troubleTitle:'Khi gặp sự cố (dành cho chủ phòng)',
+  troubleSeat:'Nếu có người lỡ đóng màn hình, hãy mở lại chỗ của người đó. Họ có thể vào lại bằng cùng mã phòng.',
+  troubleSeatBtn:name=>`Mở lại chỗ của ${name}`,
+  troubleSeatConfirm:name=>`Mở lại chỗ của ${name}? Người đó cần đóng trang rồi vào lại bằng cùng mã phòng.`,
+  troubleSkip:'Tiếp tục mà không chờ mọi người trả lời',
+  resumed:'Bạn đã trở lại phòng',
+  alert_needAuth:'Để dùng phòng nghiên cứu, cần bật đăng nhập "Ẩn danh" trong Firebase. Trước khi thiết lập xong, hãy bỏ chọn "Kèm khảo sát" để chơi.',
+  alert_rulesOpen:'Quy tắc Firebase vẫn là bản cũ nên ai cũng có thể xem câu trả lời. Để bảo vệ dữ liệu, không thể tạo phòng nghiên cứu. Vui lòng thay quy tắc mới.',
+  previewBanner:'Xem thử: 3 người chơi còn lại tự động. Không có gì được lưu.',
+  previewSkip:'Chuyển đến hết lượt 8', previewSkipAll:'Chuyển đến lượt chơi cuối', previewExit:'Thoát xem thử'
+});
+
 function t(key){
   const v = I18N[LANG][key];
   return v;
@@ -756,6 +1216,12 @@ function applyStaticText(){
   document.getElementById('btn_searchCode').textContent = t('searchCode');
   document.getElementById('joinNameInput').placeholder = t('joinNamePlaceholder');
   updateZoomBtnLabel();
+  document.getElementById('txt_researchToggle').textContent = t('researchToggle');
+  document.getElementById('txt_researchHint').textContent = t('researchHint');
+  updatePreviewBar();
+  updateRoomInfo();
+  if(sv) renderSurvey();
+  if(!document.getElementById('screen-finish').classList.contains('hidden')) showFinish();
   document.getElementById('txt_playerCountTitle').textContent = t('playerCountTitle');
   document.getElementById('txt_playerNameTitle').textContent = t(currentMode === 'online-host' ? 'playerNameTitleHost' : 'playerNameTitle');
   document.getElementById('txt_roomCodeLabel').textContent = t('roomCodeLabel');
@@ -780,7 +1246,7 @@ function applyStaticText(){
     startBtn.textContent = (currentMode === 'online-host') ? t('createRoomBtn') : t('startGameBtn');
   }
   if(currentMode === 'online-host'){
-    renderHostNameInput();
+    if(!isOnline) renderHostNameInput();
   } else if(currentMode === 'local' && !gameInProgress){
     renderPlayerInputs(parseInt(document.getElementById('countDisp').textContent));
   }
@@ -801,8 +1267,8 @@ function applyStaticText(){
 
 // ---- 表示サイズ（ページ全体の拡大率）----
 // ブラウザ自体の拡大率はページから変えられないため、ページの中身を縮小表示する。
-// 初期値：PCなど画面が広い場合は75%、スマホは100%。ボタンで 75% → 90% → 100% と切り替え、選んだ値はこの端末に保存する。
-const ZOOM_STEPS = [75, 90, 100];
+// 初期値：PCなど画面が広い場合は70%、スマホは100%。ボタンで 60% → 70% → 90%（スマホなど画面が狭い場合は100%も）と切り替え、選んだ値はこの端末に保存する。
+const ZOOM_STEPS = (window.innerWidth >= 1024) ? [60, 70, 90] : [60, 70, 90, 100];
 let zoomPct = 100;
 function applyZoom(){
   document.documentElement.style.zoom = (zoomPct / 100);
@@ -821,7 +1287,7 @@ function cycleZoom(){
 (function initZoom(){
   let saved = null;
   try { saved = parseInt(localStorage.getItem('sugorokuZoom')); } catch(e){}
-  zoomPct = ZOOM_STEPS.includes(saved) ? saved : (window.innerWidth >= 1024 ? 75 : 100);
+  zoomPct = ZOOM_STEPS.includes(saved) ? saved : (window.innerWidth >= 1024 ? 70 : 100);
   document.documentElement.style.zoom = (zoomPct / 100);
 })();
 
@@ -895,18 +1361,31 @@ function carAdvanceFor(periodName, totalPlayers, carCount){
   return table[idx];
 }
 
-// 前川ら方式の「自他影響度」（シャープレイ値の限界貢献度）をそのまま適用。
-// 出典：筑波大学マネジメント・デザインセンター「モビリティ・マネジメントツール『交通すごろく』の効果と戦略は？」
-// https://www.mda.edu.tsukuba.ac.jp/case/1902
-// 「計算対象のプレイヤーがゲームに参加している事で増える、理論上必要な最小ターンの間に、
-// 　プレイヤーが進めるマス数の、全員分の合計の期待値」＝ v(k) - v(k-1)。
-// 値が高いほど、自分の参加がグループ全体の進める距離を増やした＝利他的な行動と解釈できる。
-// 逆に低い（マイナスの）値は、自分の参加がグループ全体の進める距離を減らした＝渋滞への寄与が大きいことを意味する。
-function marginalCongestionContribution(periodName, totalPlayers, carCount){
-  if(carCount <= 0) return 0;
-  const vK = carCount * carAdvanceFor(periodName, totalPlayers, carCount);
-  const vK1 = (carCount - 1) * carAdvanceFor(periodName, totalPlayers, carCount - 1);
-  return Number((vK - vK1).toFixed(2));
+// 前川ら(2024) 表-9 の7つの評価指標。entries は1人・1セッション分のログ（ターン順）
+// 「より多く進めたカード」は、そのターンに車と電車の両方が出ていて、進んだマス数に差があるときだけ決まるものとする
+// （全員が同じカードを出したターンの扱いは論文に書かれていないため、差がないものとして数えない）
+function maekawaIndices(entries, carAdvFn, trainAdv){
+  const N = entries.length;
+  const pct = x => Number((x*100).toFixed(1));
+  const winner = e => {
+    if(!e || !e.carCount || !e.trainCount) return null;
+    const car = carAdvFn(e.period, e.carCount + e.trainCount, e.carCount);
+    return car===trainAdv ? null : (car > trainAdv ? 'C' : 'T');
+  };
+  let streak = 0, cur = 0;
+  entries.forEach((e,i)=>{ cur = (i && e.mode===entries[i-1].mode) ? cur+1 : 1; streak = Math.max(streak, cur); });
+  const total = entries.reduce((s,e)=>s+e.advance, 0);
+  const sum = f => entries.filter(f).reduce((s,e)=>s+e.advance, 0);
+  const beat = e => winner(e)===e.mode;
+  return {
+    '①連続同一カード_回': streak,
+    '②クルマカード割合_%': N ? pct(entries.filter(e=>e.mode==='C').length/N) : '',
+    '③クルマ進み割合_%': total ? pct(sum(e=>e.mode==='C')/total) : '',
+    '④前回多進カード選択割合_%': N ? pct(entries.filter((e,i)=>i>0 && winner(entries[i-1])===e.mode).length/N) : '',
+    '⑤CO2排出量平均_kg': N ? Number((entries.reduce((s,e)=>s+e.co2Turn,0)/N).toFixed(3)) : '',
+    '⑥今回多進カード選択割合_%': N ? pct(entries.filter(beat).length/N) : '',
+    '⑦今回多進カード進み割合_%': total ? pct(sum(beat)/total) : ''
+  };
 }
 
 // 時間帯：朝2ターン・昼2ターン・夕方2ターン・夜2ターン（計8ターン）。電車は時間帯に関係なく常に4マス固定。
@@ -933,7 +1412,7 @@ function periodOf(turn){
 let players = [];
 let gameInProgress = false; // ゲーム開始後、ブラウザの戻る/閉じるで離脱確認を出すためのフラグ
 let inRoom = false;         // オンラインでルームを作った・参加した後（ゲーム開始前の待機中も含む）
-function shouldGuardLeave(){ return gameInProgress || inRoom; }
+function shouldGuardLeave(){ return !previewMode && (gameInProgress || inRoom); }
 window.addEventListener('beforeunload', function(e){
   if(!shouldGuardLeave()) return;
   e.preventDefault();
@@ -985,6 +1464,7 @@ function setMode(m){
   document.getElementById('hostSetupBox').classList.toggle('hidden', m==='online-join');
   document.getElementById('onlineJoinBox').classList.toggle('hidden', m!=='online-join');
   document.getElementById('roomCodeDisplay').classList.add('hidden');
+  document.getElementById('researchBox').classList.toggle('hidden', m!=='online-host');
   const startBtn = document.getElementById('startBtn');
   if(m==='online-host'){
     startBtn.textContent = t('createRoomBtn');
@@ -1003,31 +1483,57 @@ function genRoomCode(){
   return String(Math.floor(1000 + Math.random()*9000));
 }
 
-function createRoom(){
-  if(!firebaseReady){ alert(t('alert_firebaseFail')); return; }
+// 使われていないルームコードを探す（使用中のルームを上書きしないため）。1日以上たったルームは使い回す
+async function findFreeCode(){
+  for(let i=0;i<30;i++){
+    const code = genRoomCode();
+    try {
+      const d = (await db.ref('rooms/'+code).once('value')).val();
+      if(!d || !d.createdAt || d.createdAt < Date.now() - 86400000) return code;
+    } catch(e){ /* ゲーム中のルームは外から読めない＝使用中なので、別の番号を探す */ }
+  }
+  throw new Error('no free room code');
+}
+async function createRoom(){
+  if(!previewMode && !firebaseReady){ alert(t('alert_firebaseFail')); return; }
   const hostNameEl = document.getElementById('pname0');
-  if(!hostNameEl || !hostNameEl.value.trim()){ alert(t('alert_nameRequired')); if(hostNameEl) hostNameEl.focus(); return; } // 名前は必須
-  const n = parseInt(document.getElementById('countDisp').textContent);
-  const newPlayers = buildPlayers(n).map(pl => ({...pl, connected:(pl.id===0)})); // ホスト(P1)だけ参加済み
-  roomCode = genRoomCode();
-  isOnline = true; isHost = true; myPlayerId = 0;
-  roomRef = db.ref('rooms/'+roomCode);
-  roomRef.set({
-    turn:1, sessionNumber:1, phase:'choosing', started:false,
-    totalPlayers:n, totalTurns: TOTAL_TURNS,
-    players:newPlayers, choices:{}, log:[]
-  }).then(()=>{
-    showRoomWaiting();
-    attachRoomListener();
-  }).catch(err=>{
+  if(!hostNameEl || !cleanName(hostNameEl.value)){ alert(t('alert_nameRequired')); if(hostNameEl) hostNameEl.focus(); return; } // 名前は必須
+  const wantSurvey = document.getElementById('researchToggle').checked;
+  const startBtn = document.getElementById('startBtn');
+  startBtn.disabled = true; // 通信中の連打防止
+  try {
+    await ensureAuth();
+    if(wantSurvey && !authAvailable){ alert(t('alert_needAuth')); return; }
+    if(wantSurvey && !(await surveyIsPrivate())){ alert(t('alert_rulesOpen')); return; }
+    const n = parseInt(document.getElementById('countDisp').textContent);
+    const code = await findFreeCode();
+    const d = new Date(), pad = x => String(x).padStart(2,'0');
+    const gid = `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}-${code}-${Math.random().toString(36).slice(2,6)}`;
+    const room = {
+      hostUid:myUid, createdAt:serverTime(), gameId:gid, research:wantSurvey, members:{[myUid]:true},
+      turn:1, sessionNumber:1, phase:'choosing', started:false,
+      totalPlayers:n, totalTurns: TOTAL_TURNS, totalSessions: TOTAL_SESSIONS,
+      players: buildPlayers(n).map(pl => pl.id===0 ? {...pl, connected:true, uid:myUid} : {...pl, connected:false}) // ホスト(P1)だけ参加済み
+    };
+    const up = { ['rooms/'+code]: room };
+    if(wantSurvey){
+      up['games/'+gid+'/meta'] = { hostUid:myUid, createdAt:serverTime(), roomCode:code, totalPlayers:n, totalTurns:TOTAL_TURNS, totalSessions:TOTAL_SESSIONS, surveyVersion:SURVEY.version, questions:questionSnapshot() };
+    }
+    await db.ref().update(up);
+    enterRoom(code, 0, room);
+  } catch(err){
     alert(t('alert_createRoomFail')(err.message));
-  });
+  } finally {
+    startBtn.disabled = false;
+  }
 }
 
 function renderRoomPlayersStatus(){
   const el = document.getElementById('roomPlayersStatus');
   if(!el || !players.length) return;
   el.innerHTML = players.map(p=>`<span style="display:inline-block; margin:3px 6px; padding:6px 14px; border-radius:16px; background:${p.connected?p.color:'#ddd'}; color:${p.connected?'#fff':'#666'}; font-size:15px;">${isStarPlayer(p.id)?'★ ':''}${p.name}${p.connected?' ✓':t('notJoined')}</span>`).join('');
+  document.getElementById('preSurveyBox').innerHTML = research ? surveyCardHtml('pre', t('svPreLead')) : '';
+  document.getElementById('waitTrouble').innerHTML = players.some(p=>p.connected && p.id!==myPlayerId) ? troubleHtml() : '';
   const me = (!isHost && myPlayerId !== null) ? players.find(p=>p.id===myPlayerId) : null;
   if(me){ el.innerHTML += `<div style="margin-top:10px; font-size:16px; font-weight:700;">${t('joinedAs')(me.name)}</div>`; }
 
@@ -1036,13 +1542,15 @@ function renderRoomPlayersStatus(){
   if(beginBtn){
     const connectedCount = players.filter(p=>p.connected).length;
     const allConnected = connectedCount === players.length;
-    beginBtn.disabled = !allConnected;
-    beginBtn.textContent = allConnected ? t('hostBeginBtnReady') : t('waitingJoinCount')({connected:connectedCount, total:players.length});
+    const allAnswered = !research || players.every(p=>isDone('pre', p.id)); // 研究用ルームでは事前アンケートも全員分そろうまで待つ
+    beginBtn.disabled = !(allConnected && allAnswered);
+    beginBtn.textContent = !allConnected ? t('waitingJoinCount')({connected:connectedCount, total:players.length})
+      : !allAnswered ? t('svHostWaitPre')({done:doneCount('pre'), total:players.length}) : t('hostBeginBtnReady');
   }
 }
 
 function hostBeginGame(){
-  if(isOnline && players.length && !players.every(p=>p.connected)){
+  if(isOnline && players.length && !(players.every(p=>p.connected) && (!research || players.every(p=>isDone('pre', p.id))))){
     alert(t('alert_notAllJoined'));
     return;
   }
@@ -1057,60 +1565,87 @@ function hostBeginGame(){
 }
 
 
-
-
-
-
 // ルームコードで部屋を探し、空いている枠のうち番号が一番小さいものに自動で割り当てる（入った順にP2, P3, …）
 // 同時に複数人が参加しても同じ枠を取り合わないよう、枠の確保はトランザクションで行う
-function joinRoom(){
+async function joinRoom(){
   if(!firebaseReady){ alert(t('alert_firebaseFail')); return; }
   const code = document.getElementById('joinCodeInput').value.trim();
-  if(!code) return;
-  const typedName = document.getElementById('joinNameInput').value.trim();
+  if(!/^[0-9]{4}$/.test(code)){ alert(t('alert_roomNotFound')); return; }
+  const typedName = cleanName(document.getElementById('joinNameInput').value);
   if(!typedName){ alert(t('alert_nameRequired')); document.getElementById('joinNameInput').focus(); return; } // 名前は必須
   const joinBtn = document.getElementById('btn_searchCode');
   joinBtn.disabled = true; // 通信中の連打防止
-  const restore = () => { joinBtn.disabled = false; };
-  const ref = db.ref('rooms/'+code);
-  ref.once('value').then(snap=>{
-    const data = snap.val();
-    if(!data || !data.players){ alert(t('alert_roomNotFound')); restore(); return; }
-    const freeIds = data.players.map((p,i)=>({p,i})).filter(x=>!x.p.connected).map(x=>x.i);
-    const tryClaim = (k) => {
-      if(k >= freeIds.length){ alert(t('alert_roomFull')); restore(); return; }
-      const id = freeIds[k];
-      ref.child('players/'+id+'/connected').transaction(cur => cur ? undefined : true).then(res=>{
-        if(!res.committed){ tryClaim(k+1); return; } // 他の人が先に取った枠なら次の枠へ
-        const finalName = typedName;
-        return ref.child('players/'+id).update({ name: finalName }).then(()=>{
-          roomCode = code; myPlayerId = id; isOnline = true; isHost = false;
-          roomRef = ref;
-          attachRoomListener();
-          showRoomWaiting();
-          document.getElementById('hostBeginBtn').classList.add('hidden');
-          document.getElementById('waitingForHostHint').classList.remove('hidden');
-        });
-      }).catch(err=>{ alert(t('alert_joinFail')(err.message)); restore(); });
-    };
-    tryClaim(0);
-  }).catch(err=>{ alert(t('alert_joinFail')(err.message)); restore(); });
+  try {
+    await ensureAuth();
+    const ref = db.ref('rooms/'+code);
+    let data;
+    try { data = (await ref.once('value')).val(); }
+    catch(e){ if(/permission/i.test(e.message||'')){ alert(t('alert_roomFull')); return; } throw e; } // 始まったルームは外から読めない
+    if(!data || !data.players){ alert(t('alert_roomNotFound')); return; }
+    if(data.research && !authAvailable){ alert(t('alert_needAuth')); return; }
+    const freeIds = data.players.map((p,i)=>({p,i})).filter(x=>x.p && !x.p.connected && !x.p.uid).map(x=>x.i);
+    for(const id of freeIds){
+      let got = false;
+      try { got = (await ref.child('players/'+id+'/uid').transaction(cur => cur ? undefined : myUid)).committed; }
+      catch(e){ if(!/permission/i.test(e.message||'')) throw e; }
+      if(!got) continue; // 他の人が先に取った枠なら次の枠へ
+      await ref.update({ ['players/'+id+'/name']: typedName, ['players/'+id+'/connected']: true, ['members/'+myUid]: true });
+      enterRoom(code, id, data);
+      const pre = data.survey && data.survey.pre && data.survey.pre[id]; // 入り直しで、その席が回答済みなら聞かない
+      if(research && !pre) openSurvey('pre');
+      return;
+    }
+    alert(t('alert_roomFull'));
+  } catch(err){
+    alert(t('alert_joinFail')(err.message));
+  } finally {
+    joinBtn.disabled = false;
+  }
 }
 
+// ---- 受け取ったデータの確認（名前などに、画面を壊す文字やおかしな値が入っていても安全に表示するため） ----
+function cleanName(s){ return String(s===null||s===undefined ? '' : s).replace(/[<>&"'`]/g,'').trim().slice(0,20); }
+function safePlayer(p, i){
+  p = p || {};
+  return { id:i, name:cleanName(p.name) || ('P'+(i+1)), color:colorOf(i), pos:Number(p.pos)||0, co2:Number(p.co2)||0, money:Number(p.money)||0, connected:!!p.connected, uid:p.uid||null };
+}
+function safeLog(l){
+  const num = k => Number(l[k])||0, pid = num('playerId');
+  return { ...l, session:num('session'), turn:num('turn'), playerId:pid, pkey:String(pid), name:cleanName(l.name), period:CAR_TABLES[l.period]?l.period:'昼',
+    mode:l.mode==='C'?'C':'T', advance:num('advance'), carCount:num('carCount'), trainCount:num('trainCount'),
+    co2Turn:num('co2Turn'), moneyTurn:num('moneyTurn'), co2Cum:num('co2Cum'), moneyCum:num('moneyCum'), pos:num('pos'),
+    reflection:['1','2','3'].includes(String(l.reflection)) ? String(l.reflection) : '' };
+}
+
+let roomStarted = false;
 function attachRoomListener(){
   if(roomListenerAttached) return;
   roomListenerAttached = true;
   roomRef.on('value', snap=>{
     const data = snap.val();
-    if(!data) return;
-    turn = data.turn;
-    sessionNumber = data.sessionNumber;
-    players = data.players || [];
+    if(!data || !data.players) return;
+    turn = Number(data.turn) || 1;
+    sessionNumber = Number(data.sessionNumber) || 1;
+    players = data.players.map(safePlayer);
     choices = data.choices || {};
-    log = data.log || [];
+    log = Object.values(data.log || {}).map(safeLog);
     phase = data.phase || 'choosing';
     decisions = data.decisions || {};
+    surveyFlags = data.survey || {};
+    roomStarted = !!data.started;
+    roomReopen = !!data.reopen;
+    // 空けた席が埋まったら、外から入れない状態に戻す
+    if(isHost && roomReopen && players.every(p=>p.connected)){ roomRef.child('reopen').remove(); }
+    updatePreviewBar();
+    updateRoomInfo();
     renderRoomPlayersStatus();
+    if(phase === 'post'){ routePost(); return; }
+    // セッション後の質問を開いている間にホストが次へ進めたら、質問を閉じてゲームに戻る
+    if(sv && !sv.sending && sv.key[0]==='s' && phase!=='ended'){
+      sv = null;
+      document.getElementById('screen-survey').classList.add('hidden');
+      document.getElementById('screen-game').classList.remove('hidden');
+    }
 
     // ホストが「ゲームを開始する」を押したら、待機中の参加者も自動でゲーム画面に進む
     const setupEl = document.getElementById('screen-setup');
@@ -1129,6 +1664,8 @@ function attachRoomListener(){
 
     if(!document.getElementById('screen-game').classList.contains('hidden')){
       renderTurn();
+    } else if(!endScreenEl.classList.contains('hidden') && research){
+      renderEndSurvey(); // 回答済みの人数を更新する
     }
   });
 }
@@ -1186,14 +1723,6 @@ function reflectionOptionHtml(idPrefix, opt, selectedValue, onclickExpr){
 }
 
 
-
-
-
-
-
-
-
-
 function changeCount(d){
   let n = parseInt(document.getElementById('countDisp').textContent);
   n = Math.max(4, Math.min(8, n+d));
@@ -1211,7 +1740,7 @@ function renderPlayerInputs(n){
     const row = document.createElement('div');
     row.className='player-setup-row';
     row.innerHTML = `${playerMarkHtml(i, 28)}
-      <input type="text" placeholder="${t('playerNamePlaceholder')(i+1)}" id="pname${i}">`;
+      <input type="text" maxlength="20" placeholder="${t('playerNamePlaceholder')(i+1)}" id="pname${i}">`;
     box.appendChild(row);
   }
 }
@@ -1219,13 +1748,10 @@ function renderHostNameInput(){
   const box = document.getElementById('playerInputs');
   box.innerHTML = `<div class="player-setup-row">
       ${playerMarkHtml(0, 28)}
-      <input type="text" placeholder="${t('hostNamePlaceholder')}" id="pname0">
+      <input type="text" maxlength="20" placeholder="${t('hostNamePlaceholder')}" id="pname0">
     </div>
     <div style="font-size:13px; color:#666; margin-top:6px;">${t('hostNameHint')}</div>`;
 }
-renderPlayerInputs(4);
-setMode('local');
-applyStaticText();
 
 
 
@@ -1240,13 +1766,13 @@ function buildPlayers(n){
   const list = [];
   for(let i=0;i<n;i++){
     const nameEl = document.getElementById('pname'+i);
-    const typedName = nameEl ? nameEl.value.trim() : '';
-    list.push({ id:i, name:(typedName || ('P'+(i+1))), color:colorOf(i), pos:0, co2:0, money:0, nuisance:0 });
+    const typedName = nameEl ? cleanName(nameEl.value) : '';
+    list.push({ id:i, name:(typedName || ('P'+(i+1))), color:colorOf(i), pos:0, co2:0, money:0 });
   }
   return list;
 }
 function resetPlayerStats(list){
-  return list.map(pl => ({...pl, pos:0, co2:0, money:0, nuisance:0}));
+  return list.map(pl => ({...pl, pos:0, co2:0, money:0}));
 }
 function currentTurnLog(){
   return log.filter(l => l.session===sessionNumber && l.turn===turn);
@@ -1285,7 +1811,7 @@ function showRoomWaiting(){
 }
 
 // ---- ルールの計算（画面やFirebaseに触らない純粋な計算） ----
-// 全員の選択から、このターンの進行・CO2・出費・自他影響度を計算し、更新後のプレイヤーとログ行を返す
+// 全員の選択から、このターンの進行・CO2・出費を計算し、更新後のプレイヤーとログ行を返す
 function computeTurn(){
   const p = periodOf(turn);
   const carCount = players.filter(pl => choices[pl.id]==='C').length;
@@ -1299,12 +1825,11 @@ function computeTurn(){
     const advance = (mode==='C') ? carAdvance : TRAIN_ADVANCE;
     const co2Turn = MODE_COST[mode].co2;
     const moneyTurn = MODE_COST[mode].money;
-    const nuisanceTurn = (mode==='C') ? marginalCongestionContribution(p.name, players.length, carCount) : 0;
-    pl.pos += advance; pl.co2 += co2Turn; pl.money += moneyTurn; pl.nuisance += nuisanceTurn;
+    pl.pos += advance; pl.co2 += co2Turn; pl.money += moneyTurn;
     entries.push({
-      session:sessionNumber, turn, period:p.name, playerId:pl.id, name:pl.name, mode, advance,
-      carCount, trainCount, co2Turn, moneyTurn, nuisanceTurn,
-      co2Cum:pl.co2, moneyCum:pl.money, nuisanceCum:pl.nuisance, pos:pl.pos, reflection:'',
+      session:sessionNumber, turn, period:p.name, playerId:pl.id, pkey:String(pl.id), name:pl.name, mode, advance,
+      carCount, trainCount, co2Turn, moneyTurn,
+      co2Cum:pl.co2, moneyCum:pl.money, pos:pl.pos, reflection:'',
       // 意思決定の記録（オンラインのみ。ローカルは測らないので空）
       firstPickSec: (isOnline && decisions[pl.id]) ? decisions[pl.id].firstPickSec : null,
       changeCount: (isOnline && decisions[pl.id]) ? decisions[pl.id].changes : null
@@ -1371,7 +1896,9 @@ function renderChoiceGrid(){
   }
   const grid = document.getElementById('choiceGrid');
   grid.innerHTML='';
-  players.forEach(pl=>{
+  const others = isOnline ? players.length - 1 : 0;
+  grid.style.setProperty('--cols', others || (players.length<=4 ? players.length : Math.ceil(players.length/2)));
+  (isOnline ? [...players].sort((a,b)=>(b.id===myPlayerId)-(a.id===myPlayerId)) : players).forEach(pl=>{
     const div = document.createElement('div');
     div.className='p-choice';
     const chosen = choices[pl.id];
@@ -1379,8 +1906,10 @@ function renderChoiceGrid(){
     const nameHtml = `<div class="pname">${playerMarkHtml(pl.id, 18, pl.color)}${pl.name}${isOnline && canPick ? t('you') : ''}</div>`;
     if(canPick){
       div.innerHTML = nameHtml + modeButtonsHtml(pl.id, chosen);
+      if(isOnline) div.classList.add('mine');
     } else {
-      div.innerHTML = nameHtml + `<div class="hint">${chosen ? t('selectedMark') : (pl.connected ? t('choosingMark') : t('notJoinedMark'))}</div>`;
+      div.classList.toggle('picked', !!chosen);
+      div.innerHTML = nameHtml + `<div class="state">${chosen ? t('selectedMark') : (pl.connected ? t('choosingMark') : t('notJoinedMark'))}</div>`;
     }
     grid.appendChild(div);
   });
@@ -1402,7 +1931,7 @@ function pick(playerId, mode){
       updates['decisions/'+playerId] = { firstPickSec: tm.firstSec, changes: tm.changes };
     }
     roomRef.update(updates).catch(err=>{
-      alert(t('alert_sendChoiceFail')(err.message));
+      if(phase === 'choosing') alert(t('alert_sendChoiceFail')(err.message)); // ホストの確定と同時に押した場合は何も出さない
     });
     return; // 画面の更新はFirebaseの変更通知(attachRoomListener)で行う
   }
@@ -1414,6 +1943,7 @@ function pick(playerId, mode){
 
 // 選択カード下のボタン類（ローカル：確定/リセット、オンライン：ホストだけ確定ボタン）
 function renderChoiceControls(){
+  document.getElementById('choiceTrouble').innerHTML = isOnline ? troubleHtml() : '';
   if(!isOnline){ updateConfirmBtnState(); return; }
   const onlineControls = document.getElementById('onlineControls');
   onlineControls.innerHTML = '';
@@ -1457,7 +1987,10 @@ function resolveTurn(){
     if(!isHost) return;
     if(!allChosen()){ alert(t('alert_notAllChosen')); return; }
     const res = computeTurn();
-    roomRef.update({ players:res.players, log:[...log, ...res.entries], choices:{}, decisions:null, phase:'results' }).catch(err=>{
+    const up = { choices:null, decisions:null, phase:'results' };
+    res.players.forEach(pl=>{ up[`players/${pl.id}/pos`]=pl.pos; up[`players/${pl.id}/co2`]=pl.co2; up[`players/${pl.id}/money`]=pl.money; });
+    res.entries.forEach((e,i)=>{ up[`log/${log.length+i}`]=e; });
+    roomRef.update(up).catch(err=>{
       alert(t('alert_updateFail')(err.message));
     });
     return; // 画面の更新はFirebaseの変更通知で行う
@@ -1492,6 +2025,7 @@ function renderTurnResults(p){
     const carAdvance = carAdvanceFor(p.name, players.length, carCount);
     document.getElementById('resultTitle').textContent = t('resultHeaderLocal')(periodDisplay(p.name), carCount, trainCount, carAdvance, TRAIN_ADVANCE);
   }
+  document.getElementById('resultList').style.setProperty('--cols', tl.length<=4 ? tl.length : Math.ceil(tl.length/2));
   document.getElementById('resultList').innerHTML = tl.map(r=>{
     const pl = players.find(pp=>pp.id===r.playerId) || {color:'#999'};
     return resultRowHtml(r.playerId, pl.color, r.name, r.mode, r.advance, r.pos);
@@ -1507,6 +2041,7 @@ function renderTurnResults(p){
     document.getElementById('resultCard').appendChild(waitHint);
   }
   waitHint.textContent = (isOnline && !isHost) ? t('hostWillAdvance') : '';
+  document.getElementById('resultTrouble').innerHTML = isOnline ? troubleHtml() : '';
 }
 
 // ---- ターン終わりの振り返り（3段階：1=失敗した…／2=まぁ、こんなものか／3=成功！！） ----
@@ -1592,6 +2127,7 @@ function nextTurn(){
   if(!allReflected()){ alert(isOnline ? t('alert_notAllReflected') : t('alert_needAllReflections')); return; }
   const isLast = (turn >= TOTAL_TURNS);
   if(isOnline){
+    saveTurnRecord();
     roomRef.update(isLast ? { phase:'ended' } : { turn: turn+1, phase:'choosing' }).catch(err=>{
       alert(t('alert_advanceFail')(err.message));
     });
@@ -1608,12 +2144,11 @@ function nextTurn(){
 function newSession(){
   if(isOnline){
     if(!isHost){ alert(t('alert_hostOnly')); return; }
-    roomRef.update({
-      sessionNumber: sessionNumber+1, turn:1, choices:{}, decisions:null, players: resetPlayerStats(players), phase:'choosing'
-    }).then(()=>{
-      document.getElementById('screen-end').classList.add('hidden');
-      document.getElementById('screen-game').classList.remove('hidden');
-    }).catch(err=>{
+    if(research && (sessionNumber >= totalSessions || !everyoneDone(sessionKey()))) return;
+    skipWaiting = false;
+    const up = { sessionNumber: sessionNumber+1, turn:1, choices:null, decisions:null, phase:'choosing' };
+    players.forEach(pl=>{ up[`players/${pl.id}/pos`]=0; up[`players/${pl.id}/co2`]=0; up[`players/${pl.id}/money`]=0; });
+    roomRef.update(up).catch(err=>{
       alert(t('alert_newSessionFail')(err.message));
     });
     return;
@@ -1652,11 +2187,13 @@ function renderTracks(){
   // （折り返し地点で1列分はみ出すため、その分を差し引いて計算）
   // ※ SQ_SIZEの値は、CSSの @media (max-width: 480px) 内の .sq サイズと合わせておくこと
   const isNarrowScreen = window.innerWidth <= 480;
-  const SQ_SIZE = isNarrowScreen ? 56 : 80;
   const availableWidth = el.parentElement.clientWidth || 800;
+  let SQ_SIZE = isNarrowScreen ? 56 : (window.innerWidth >= 900 ? 104 : 80); // PCではマスを大きめにする
   const GAP = 0; // マス同士は隙間なくつなげる
   const fitByWidth = Math.floor(availableWidth / SQ_SIZE) - 1; // 折り返し用の1列分を確保
   const C = Math.max(4, Math.min(20, fitByWidth)); // 1行あたりのマス数（最初の行の本数）
+  SQ_SIZE = Math.max(SQ_SIZE, Math.min(SQ_SIZE + 16, Math.floor(availableWidth / (C + 1)))); // 横幅いっぱいになるようにマスを広げる
+  el.style.setProperty('--sq', SQ_SIZE + 'px');
 
   // 道が一本につながって左右に折り返す「スネーク型」レイアウト（写真と同じ形）：
   // 折り返し地点の出っ張りマスも、飾りではなく番号付きの実在するマスとして扱う
@@ -1723,8 +2260,9 @@ function renderTracks(){
       }
       const num = document.createElement('div');
       num.textContent = s;
-      num.style.cssText = 'position:absolute; top:2px; left:4px; font-size:11px; font-weight:700; color:#9aa0a8; z-index:0;';
+      num.style.cssText = 'position:absolute; top:2px; left:5px; font-size:' + (isNarrowScreen ? 11 : 16) + 'px; font-weight:700; color:#9aa0a8; z-index:0;';
       sq.appendChild(num);
+      if((bySquare[s]||[]).length > 4) sq.classList.add('crowd');
       (bySquare[s]||[]).forEach(pl=>{
         const tok = document.createElement('div');
         tok.className='token' + (isStarPlayer(pl.id) ? ' star' : '');
@@ -1752,14 +2290,6 @@ function renderTracks(){
     });
   }
 }
-
-
-
-
-
-
-
-
 
 
 // グラフの棒の塗り。P5〜P8（星の駒）はP1〜P4と同じ色なので、白い斜線を入れて見分けられるようにする
@@ -1838,34 +2368,15 @@ function downloadExcel(){
     };
   });
 
-  // ④戦略パラメータ：1行＝1セッション×1プレイヤー（前川ら方式のカード出し方指標）
+  // ④戦略パラメータ：1行＝1セッション×1プレイヤー（前川ら(2024) 表-9 の7指標と、振り返りの集計）
   const strategyRows = sessionPlayerKeys.map(key=>{
     const [sess, pid] = key.split('-').map(Number);
     const entries = log.filter(l=>l.session===sess && l.playerId===pid).sort((a,b)=>a.turn-b.turn);
-    const totalTurns = entries.length;
-    const carN = entries.filter(l=>l.mode==='C').length;
-    const trainN = totalTurns - carN;
-
-    const cardBias = totalTurns ? Number(((carN - trainN) / totalTurns).toFixed(2)) : 0;
-
-    let maxStreak = 1, curStreak = 1;
-    for(let i=1;i<entries.length;i++){
-      if(entries[i].mode === entries[i-1].mode){ curStreak++; maxStreak = Math.max(maxStreak, curStreak); }
-      else { curStreak = 1; }
-    }
-    if(totalTurns===0) maxStreak = 0;
-
-    const trainAdvanceFixed = TRAIN_ADVANCE;
     // 各ターンで「得な選択」だったかどうか（客観的にどちらが多く進めたか）
     const betterFlags = entries.map(e=>{
-      const carAdv = carAdvanceFor(e.period, players.length, e.carCount);
-      const otherAdv = e.mode==='C' ? trainAdvanceFixed : carAdv;
-      const ownAdv = e.mode==='C' ? carAdv : trainAdvanceFixed;
-      return ownAdv >= otherAdv;
+      const carAdv = carAdvanceFor(e.period, e.carCount + e.trainCount, e.carCount);
+      return e.mode==='C' ? carAdv >= TRAIN_ADVANCE : TRAIN_ADVANCE >= carAdv;
     });
-    const betterChoiceCount = betterFlags.filter(Boolean).length;
-
-    const nuisanceSum = entries.reduce((s,e)=>s+(e.nuisanceTurn||0), 0);
 
     // 振り返り（3択：1=失敗した…／2=まぁ、こんなものか／3=成功！！）の集計
     const reflectedEntries = entries.filter(e=>e.reflection);
@@ -1885,13 +2396,7 @@ function downloadExcel(){
 
     return {
       セッション:sess, プレイヤー番号:pid+1, 名前:entries[0] ? entries[0].name : '',
-      カード偏り:cardBias,
-      連続同一最大_回:maxStreak,
-      車割合_percent:totalTurns ? Number((carN/totalTurns*100).toFixed(1)) : 0,
-      電車割合_percent:totalTurns ? Number((trainN/totalTurns*100).toFixed(1)) : 0,
-      得な選択割合_percent:totalTurns ? Number((betterChoiceCount/totalTurns*100).toFixed(1)) : 0,
-      自他影響度合計:Number(nuisanceSum.toFixed(2)),
-      自他影響度平均:totalTurns ? Number((nuisanceSum/totalTurns).toFixed(2)) : 0,
+      ...maekawaIndices(entries, carAdvanceFor, TRAIN_ADVANCE),
       振り返り_失敗回数:entries.filter(e=>e.reflection==='1').length,
       振り返り_こんなものか回数:entries.filter(e=>e.reflection==='2').length,
       振り返り_成功回数:entries.filter(e=>e.reflection==='3').length,
@@ -1946,11 +2451,7 @@ function showEnd(){
   showWinnerOverlay(winners);
   document.getElementById('endRanking').innerHTML = ranked.map((pl,i)=>{
     const entries = sessLog.filter(l=>l.playerId===pl.id).sort((a,b)=>a.turn-b.turn);
-    const icons = entries.map(e=>`
-      <span style="display:inline-flex; flex-direction:column; align-items:center; margin-right:6px; flex:none;">
-        <span style="height:26px; display:flex; align-items:flex-end;">${modeIconHtml(e.mode, 26)}</span>
-        <span style="font-size:10px; color:#8a8e93;">+${e.advance}</span>
-      </span>`).join('');
+    const icons = entries.map(e=>`<span><span class="ri">${modeIconHtml(e.mode, window.innerWidth>=900 ? 40 : 28)}</span><b>+${e.advance}</b></span>`).join('');
     return `
     <div class="rank-card ${rankOf(pl)===1 ? 'winner' : ''}">
       <div class="rank-num disp">${rankOf(pl)===1 ? '👑' : rankOf(pl)}</div>
@@ -1958,8 +2459,9 @@ function showEnd(){
       <div class="rank-name">${pl.name}</div>
       <div class="rank-icons">${icons}</div>
       <div class="rank-stats">
-        ${t('reached')} ${pl.pos}${t('sq')}<br>
-        ${t('co2Money')(pl.co2.toFixed(1), pl.money.toLocaleString())}
+        <span><small>${t('reached')}</small><b>${pl.pos}</b>${t('sq')}</span>
+        <span><small>CO₂</small><b>${pl.co2.toFixed(1)}</b>kg</span>
+        <span><small>${t('rkSpend')}</small><b>${t('rkYen')(pl.money.toLocaleString())}</b></span>
       </div>
     </div>
   `;
@@ -1971,11 +2473,12 @@ function showEnd(){
   const socialTotal = sessLog.reduce((s,l)=>s+l.co2Turn, 0);
   const socialEl = document.getElementById('endSocialCo2Chart');
   socialEl.innerHTML = `
-    <div style="background:linear-gradient(135deg,#8B4C8C,#5D3A8C); border-radius:16px; padding:16px; text-align:center; color:#fff;">
-      <div style="font-size:13px; opacity:0.85; margin-bottom:4px;">${t('socialTotalLabel')}</div>
-      <div style="font-size:34px; font-weight:800; line-height:1;">${socialTotal.toFixed(2)}<span style="font-size:16px; font-weight:700; margin-left:6px;">kg</span></div>
-      <div style="font-size:11px; opacity:0.85; margin-top:6px;">${t('socialTotalSub')(players.length, TOTAL_TURNS)}</div>
+    <div class="social-box">
+      <div class="s1">${t('socialTotalLabel')}</div>
+      <div class="s2">${socialTotal.toFixed(2)}<small>kg</small></div>
+      <div class="s3">${t('socialTotalSub')(players.length, TOTAL_TURNS)}</div>
     </div>`;
+  renderEndSurvey();
 }
 
 
@@ -1989,6 +2492,446 @@ function newSessionWithSetup(){
   document.getElementById('screen-end').classList.add('hidden');
   document.getElementById('screen-setup').classList.remove('hidden');
 }
+
+// =====================================================================
+// 研究用ルーム：アンケート・記録の保存
+//   ・rooms/{コード}    … ゲームの進行。ニックネームを含む。終わったらホストが消す
+//   ・games/{gameId}    … 1ターンごとの記録。ニックネームは入れない。研究者だけが読める
+//   ・surveys/{gameId}  … アンケートの回答。本人が1回だけ書ける。研究者だけが読める
+// =====================================================================
+let research = false;       // アンケートを入れるルームかどうか
+let gameId = null;          // 記録用の番号（ルームコードは使い回されるため別に付ける）
+let surveyFlags = {};       // 誰が答え終わったか {pre:{0:true}, s1:{…}, post:{…}}（中身は入らない）
+let roomReopen = false;     // 席を空けて入り直しを待っているか
+let sv = null;              // いま開いているアンケート {key, page, answers, startedAt, sending, miss}
+let skipWaiting = false;    // ホストが「全員の回答を待たずに進める」を選んだか
+let finishClosed = false;
+let totalSessions = TOTAL_SESSIONS; // このルームで遊ぶセッションの回数
+let recordState = '';       // ホスト：記録の最終保存の状態 ''|saving|saved|failed
+
+const L = o => (o && (o[LANG] || o.ja)) || '';
+const escHtml = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function surveyPages(key){ return key==='pre' ? SURVEY.pre : key==='post' ? SURVEY.post : SURVEY.session; }
+function surveyName(key){ return key==='pre' ? t('svPre') : key==='post' ? t('svPost') : t('svSession')(Number(key.slice(1))); }
+function sessionKey(){ return 's'+sessionNumber; }
+function isDone(key, id){ return !!(surveyFlags[key] && surveyFlags[key][id]); }
+function doneCount(key){ return players.filter(p=>isDone(key, p.id)).length; }
+function everyoneDone(key){ return skipWaiting || players.every(p=>isDone(key, p.id)); }
+function itemVisible(id){ const s = SURVEY.items[id].showIf; return !s || sv.answers[s[0]]===s[1]; }
+function answered(id){ const v = sv.answers[id]; return v!==undefined && v!==''; }
+function pageItems(pg){ return (pg.items||[]).filter(itemVisible); }
+function requiredItems(){ return surveyPages(sv.key).flatMap(pageItems).filter(id=>!SURVEY.items[id].optional); }
+
+function openSurvey(key){
+  if(sv && sv.key===key) return;
+  let saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem('sugorokuDraft')); } catch(e){}
+  const keep = saved && saved.gameId===gameId && saved.key===key;
+  sv = { key, page: keep ? saved.page : 0, answers: keep ? saved.answers : {}, startedAt: Date.now(), sending:false, miss:[] };
+  ['screen-setup','screen-game','screen-end','screen-finish'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+  document.getElementById('screen-survey').classList.remove('hidden');
+  renderSurvey();
+  window.scrollTo(0,0);
+}
+function saveDraft(){
+  if(previewMode) return;
+  try { sessionStorage.setItem('sugorokuDraft', JSON.stringify({gameId, key:sv.key, page:sv.page, answers:sv.answers})); } catch(e){}
+}
+function surveyTrackHtml(){
+  const req = requiredItems(), n = req.length, done = req.filter(answered).length;
+  let h = '';
+  for(let i=0;i<=n;i++){
+    h += `<div class="sv-sq ${i<done?'past':''}">${i===done ? playerMarkHtml(myPlayerId||0, '100%') : `<span>${i}</span>`}</div>`;
+  }
+  return h;
+}
+function draftChip(on){ return (on && previewMode) ? `<span class="sv-draft">${t('svDraft')}</span>` : ''; }
+// PCで選択肢を横幅いっぱいに並べるときの列数（8個は4列×2段、9個は5列＋4列）
+function optionCols(n){ return n<=7 ? n : Math.ceil(n/2); }
+function questionHtml(id){
+  const it = SURVEY.items[id], cur = sv.answers[id];
+  const head = `<div class="sv-qtext" id="l_${id}">${escHtml(L(it.q))}${draftChip(it.draft)}</div>`;
+  const cls = 'sv-q' + (sv.miss.includes(id) ? ' miss' : '');
+  if(it.type==='scale'){
+    const word = v => SURVEY.scale[v] ? escHtml(L(SURVEY.scale[v])) : '';
+    return `<div class="${cls}" id="q_${id}" role="radiogroup" aria-labelledby="l_${id}">${head}<div class="sv-line">` +
+      [1,2,3,4,5].map(v=>`<label class="sv-num"><span class="sv-word">${word(v)}</span><input type="radio" name="${id}" value="${v}" ${cur===v?'checked':''} onchange="setAnswer('${id}',${v})" aria-label="${v} ${word(v)}"><i class="sv-tick"></i><i class="sv-box"></i></label>`).join('') +
+      `</div></div>`;
+  }
+  if(it.type==='text'){
+    return `<div class="${cls}" id="q_${id}"><label class="sv-qtext" for="in_${id}" style="display:block;">${escHtml(L(it.q))}</label>
+      <textarea id="in_${id}" maxlength="500" oninput="setAnswer('${id}', this.value)">${escHtml(cur||'')}</textarea></div>`;
+  }
+  return `<div class="${cls}" id="q_${id}" role="radiogroup" aria-labelledby="l_${id}">${head}<div class="sv-opts ${it.list?'list':''}" style="--cols:${optionCols(it.options.length)}">` +
+    it.options.map(([v,label])=>`<label class="sv-opt"><input type="radio" name="${id}" value="${v}" ${cur===v?'checked':''} onchange="setAnswer('${id}','${v}')"><span class="sv-dot"></span><span>${escHtml(L(label))}</span></label>`).join('') +
+    `</div></div>`;
+}
+function renderSurvey(){
+  if(!sv) return;
+  const pages = surveyPages(sv.key), pg = pages[sv.page], last = sv.page===pages.length-1;
+  document.getElementById('svName').textContent = surveyName(sv.key);
+  let body;
+  if(pg.intro){
+    const it = SURVEY.intro;
+    body = `<h2 class="sv-title">${escHtml(L(it.title))}${draftChip(it.draft)}</h2><div class="sv-intro">` +
+      L(it.body).map(p=>`<p>${escHtml(p)}</p>`).join('') +
+      `<label class="sv-agree"><input type="checkbox" id="svAgree" ${sv.answers.consent?'checked':''} onchange="setAnswer('consent', this.checked?1:'')"><span>${escHtml(L(it.agree))}</span></label></div>`;
+  } else {
+    body = `<h2 class="sv-title">${escHtml(L(pg.title))}</h2>` +
+      (pg.note ? `<p class="sv-note">${escHtml(L(SURVEY.notes[pg.note]))}</p>` : '') +
+      pageItems(pg).map(questionHtml).join('');
+  }
+  document.getElementById('svBody').innerHTML = body;
+  document.getElementById('svBody').classList.toggle('sv-center', !pg.intro && pageItems(pg).every(id=>SURVEY.items[id].type==='scale')); // 5段階の質問のページだけ真ん中、ほかは左にそろえる
+  document.getElementById('svBack').classList.toggle('hidden', sv.page===0);
+  document.getElementById('svBack').textContent = t('svBack');
+  updateSurveyProgress();
+  const nx = document.getElementById('svNext');
+  nx.textContent = sv.sending ? t('svSending') : (last ? t('svSend') : t('svNext'));
+  nx.disabled = sv.sending;
+  const err = document.getElementById('svError');
+  err.classList.toggle('hidden', !sv.error);
+  err.textContent = sv.error==='missing' ? t('svMissing')(sv.miss.length) : sv.error ? t(sv.error) : '';
+}
+function updateSurveyProgress(){
+  const one = requiredItems().length < 2; // 1問だけのときは、進み具合を出さない
+  document.getElementById('svTrack').innerHTML = one ? '' : surveyTrackHtml();
+  const left = one ? 0 : requiredItems().filter(id=>!answered(id)).length;
+  document.getElementById('svRemain').textContent = left ? t('svRemain')(left) : '';
+}
+function setAnswer(id, v){
+  if(!sv) return;
+  sv.answers[id] = v;
+  // 条件つきの質問（運転頻度など）は、条件から外れたら答えも消す
+  const linked = Object.keys(SURVEY.items).filter(k=>SURVEY.items[k].showIf && SURVEY.items[k].showIf[0]===id);
+  linked.forEach(k=>{ if(!itemVisible(k)) delete sv.answers[k]; });
+  sv.miss = sv.miss.filter(k=>k!==id);
+  if(!sv.miss.length) sv.error = null;
+  saveDraft();
+  if(linked.length){ renderSurvey(); const el=document.querySelector(`input[name="${id}"][value="${v}"]`); if(el) el.focus({preventScroll:true}); return; }
+  const q = document.getElementById('q_'+id); if(q) q.classList.remove('miss');
+  updateSurveyProgress();
+  const err = document.getElementById('svError');
+  if(sv.error==='missing') err.textContent = t('svMissing')(sv.miss.length); else err.classList.add('hidden');
+}
+function surveyBack(){ if(sv && sv.page>0 && !sv.sending){ sv.page--; sv.error=null; sv.miss=[]; saveDraft(); renderSurvey(); window.scrollTo(0,0); } }
+function surveyNext(){
+  if(!sv || sv.sending) return;
+  const pages = surveyPages(sv.key), pg = pages[sv.page];
+  if(pg.intro && !sv.answers.consent){ sv.error='svAgreeNeeded'; renderSurvey(); return; }
+  sv.miss = pageItems(pg).filter(id=>!SURVEY.items[id].optional && !answered(id));
+  if(sv.miss.length){ sv.error='missing'; renderSurvey(); document.getElementById('q_'+sv.miss[0]).scrollIntoView({block:'center'}); return; }
+  sv.error = null;
+  if(sv.page < pages.length-1){ sv.page++; saveDraft(); renderSurvey(); window.scrollTo(0,0); return; }
+  submitSurvey();
+}
+function submitSurvey(){
+  const key = sv.key, answers = {};
+  Object.keys(sv.answers).forEach(k=>{ if(sv.answers[k]!=='' && sv.answers[k]!==undefined) answers[k]=sv.answers[k]; });
+  sv.sending = true; renderSurvey();
+  // 回答と「答え終わった」の印を同時に書き込む（片方だけ残ることがないように）
+  db.ref().update({
+    [`surveys/${gameId}/${myUid}/${key}`]: { player:myPlayerId+1, lang:LANG, sec:Math.round((Date.now()-sv.startedAt)/1000), at:serverTime(), answers },
+    [`rooms/${roomCode}/survey/${key}/${myPlayerId}`]: true
+  }).then(()=>{
+    try { sessionStorage.removeItem('sugorokuDraft'); } catch(e){}
+    (surveyFlags[key] = surveyFlags[key] || {})[myPlayerId] = true;
+    sv = null;
+    document.getElementById('screen-survey').classList.add('hidden');
+    if(key==='pre'){ document.getElementById('screen-setup').classList.remove('hidden'); renderRoomPlayersStatus(); }
+    else if(key==='post'){ showFinish(); }
+    else { showEnd(); }
+    window.scrollTo(0,0);
+  }).catch(err=>{ console.warn('アンケートの送信に失敗:', err); if(sv){ sv.sending=false; sv.error='svFail'; renderSurvey(); } });
+}
+
+// 待機画面・結果画面に出す「答える」の枠
+function surveyCardHtml(key, lead){
+  const mine = isDone(key, myPlayerId);
+  const cnt = t('svWaiting')({done:doneCount(key), total:players.length});
+  return `<div class="sv-card ${mine?'done':''}"><div><div class="sv-ct">${surveyName(key)}</div>
+    <div class="sv-cs">${mine ? t('svDone') : lead}</div><div class="sv-cs">${cnt}</div></div>
+    ${mine ? '' : `<button class="primary" onclick="openSurvey('${key}')">${t('svOpen')}</button>`}</div>`;
+}
+// 参加者が画面を閉じてしまったとき、ホストが席を空けて入り直せるようにする
+function troubleHtml(key){
+  if(!isHost || !research) return '';
+  const others = players.filter(p=>p.id!==myPlayerId && p.connected);
+  return `<details class="trouble" ${window._troubleOpen?'open':''} ontoggle="window._troubleOpen=this.open"><summary>${t('troubleTitle')}</summary>
+    <div style="margin-top:8px;">${t('troubleSeat')}</div>
+    <div class="tb">${others.map(p=>`<button type="button" onclick="releaseSeat(${p.id})">${t('troubleSeatBtn')(p.name)}</button>`).join('')}</div>
+    ${key ? `<label style="display:flex; gap:8px; align-items:center;"><input type="checkbox" ${skipWaiting?'checked':''} onchange="skipWaiting=this.checked; refreshResearchUi();">${t('troubleSkip')}</label>` : ''}
+    ${key && key!=='post' && sessionNumber<totalSessions ? `<div class="tb"><button type="button" onclick="endEarly()">${t('troubleEnd')}</button></div>` : ''}
+  </details>`;
+}
+function releaseSeat(id){
+  const p = players.find(x=>x.id===id);
+  if(!p || !isHost || !confirm(t('troubleSeatConfirm')(p.name))) return;
+  const up = { reopen:true, [`players/${id}/uid`]:null, [`players/${id}/connected`]:false };
+  if(p.uid) up[`members/${p.uid}`] = null;
+  roomRef.update(up).catch(err=>alert(t('alert_updateFail')(err.message)));
+}
+function refreshResearchUi(){
+  if(!document.getElementById('screen-end').classList.contains('hidden')) renderEndSurvey();
+  renderRoomPlayersStatus();
+}
+// 残りのセッションをやめて事後アンケートへ進む（時間が足りなくなったとき用）
+function endEarly(){
+  if(!isHost || !confirm(t('troubleEndConfirm')(totalSessions - sessionNumber))) return;
+  skipWaiting = false;
+  roomRef.update({ phase:'post' }).catch(err=>alert(t('alert_advanceFail')(err.message)));
+}
+// 結果画面：戦略の質問と、次へ進むボタン。決めた回数に届くまでは次のセッション、最後は事後アンケートだけを出す
+function renderEndSurvey(){
+  const box = document.getElementById('endSurveyBox'), post = document.getElementById('toPostBtn'), replay = document.getElementById('replayBtn');
+  const on = research && isOnline, last = sessionNumber >= totalSessions;
+  box.classList.toggle('hidden', !on);
+  post.classList.toggle('hidden', !(on && isHost && last));
+  replay.className = !on ? 'ghost' : (isHost && !last) ? 'primary' : 'hidden';
+  document.getElementById('btn_downloadCsv').classList.toggle('hidden', on); // 研究用ルームのExcelは、最後の画面でホストだけに出す
+  document.getElementById('endWaitHint').textContent = (on && !isHost) ? t('svWaitHost') : '';
+  if(!on) return;
+  const key = sessionKey(), ready = everyoneDone(key);
+  document.getElementById('endTitle').textContent = t('endTitleOf')({now:sessionNumber, total:totalSessions});
+  box.innerHTML = surveyCardHtml(key, t('svSessionLead'));
+  document.getElementById('endTrouble').innerHTML = troubleHtml(key);
+  post.textContent = t('hostToPost');
+  replay.textContent = t('hostNextSession')({next:sessionNumber+1});
+  post.disabled = replay.disabled = !ready;
+}
+function goToPost(){
+  if(!isHost || sessionNumber < totalSessions || !everyoneDone(sessionKey())) return;
+  skipWaiting = false;
+  roomRef.update({ phase:'post' }).catch(err=>alert(t('alert_advanceFail')(err.message)));
+}
+// 全セッションが終わったら、ホストの画面が自動で全ターン分をもう一度まとめて保存する（途中で保存に失敗したターンがあっても、ここでそろう）
+function saveAllRecords(){
+  if(!research || !isHost || recordState==='saving' || recordState==='saved') return;
+  recordState = 'saving';
+  const up = {};
+  log.forEach(l=>{ const k = l.session+'/'+l.turn; (up[k] = up[k] || []).push(recordRow(l)); });
+  db.ref(`games/${gameId}/log`).update(up).then(()=>{ recordState = 'saved'; }).catch(err=>{ console.warn('記録の保存に失敗:', err); recordState = 'failed'; })
+    .then(()=>{ if(!document.getElementById('screen-finish').classList.contains('hidden')) showFinish(); });
+}
+// 事後アンケートの段階：答えていなければアンケート、答え終わっていれば終了画面
+function routePost(){
+  saveAllRecords();
+  if(sv && sv.sending) return; // 送信の結果が出るまで画面を動かさない
+  ['screen-setup','screen-game','screen-end'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+  if(isDone('post', myPlayerId)) showFinish();
+  else if(!sv || sv.key!=='post') openSurvey('post');
+}
+function showFinish(){
+  ['screen-setup','screen-game','screen-end','screen-survey'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+  document.getElementById('screen-finish').classList.remove('hidden');
+  gameInProgress = false;
+  if(!isHost) inRoom = false; // 参加者はもう画面を閉じてよい
+  document.getElementById('finishTitle').textContent = t('finishTitle');
+  document.getElementById('finishBody').textContent = finishClosed ? t('finishClosed') : t('finishBody');
+  document.getElementById('finishCount').textContent = finishClosed ? '' : t('svWaiting')({done:doneCount('post'), total:players.length});
+  const h = document.getElementById('finishHost');
+  if(!isHost){ h.innerHTML = ''; return; }
+  const rec = previewMode ? t('recPreview') : {saving:t('recSaving'), saved:t('recSaved'), failed:t('recFailed')}[recordState] || '';
+  const excel = `<button class="ghost" onclick="downloadExcel()">${t('downloadBtn')}</button>`;
+  h.innerHTML = `<p class="rec ${recordState}">${rec}</p>` + (finishClosed ? excel :
+    `<div class="finish-btns">${recordState==='failed' ? `<button class="primary" onclick="saveAllRecords(); showFinish();">${t('recRetry')}</button>` : ''}${excel}
+      <button class="primary" ${everyoneDone('post') && recordState==='saved' ? '' : 'disabled'} onclick="closeRoom()">${t('finishClose')}</button></div>
+    <div class="hint" style="margin-top:8px;">${t('finishCloseHint')}</div>${troubleHtml('post')}`);
+}
+function closeRoom(){
+  if(!isHost || !roomRef) return;
+  roomRef.off();
+  roomRef.remove().then(()=>{ finishClosed = true; inRoom = false; clearSeat(); showFinish(); })
+    .catch(err=>alert(t('alert_updateFail')(err.message)));
+}
+// 1ターンごとの記録を、研究者だけが読める場所に保存する（ニックネームとログイン情報は入れない）
+function recordRow({name, pkey, ...r}){ return {...r, reflection:r.reflection||''}; }
+function saveTurnRecord(){
+  if(!research || !isHost) return;
+  const rows = currentTurnLog().map(recordRow);
+  db.ref(`games/${gameId}/log/${sessionNumber}/${turn}`).set(rows).catch(err=>{
+    console.warn('記録の保存に失敗（最後にまとめて保存し直します）:', err);
+  });
+}
+// 実施したときの質問文も一緒に残す（あとで質問を変えても、どの文で聞いたか分かるように）
+function questionSnapshot(){
+  const out = {};
+  Object.keys(SURVEY.items).forEach(id=>{
+    const it = SURVEY.items[id];
+    out[id] = { type:it.type, q:it.q.ja };
+    if(it.type==='scale'){ out[id].options = {}; Object.keys(SURVEY.scale).forEach(v=>{ out[id].options['v_'+v] = SURVEY.scale[v].ja; }); }
+    if(it.options){ out[id].options = {}; it.options.forEach(([v,l])=>{ out[id].options['v_'+v] = l.ja; }); }
+  });
+  return out;
+}
+
+// 画面の上に出すルームコードと、ターン表示の横に出すセッション番号
+function updateRoomInfo(){
+  const chip = document.getElementById('roomChip');
+  chip.classList.toggle('hidden', !(isOnline && roomStarted && !finishClosed));
+  chip.innerHTML = `${t('roomCodeShort')} <b>${roomCode||''}</b>`;
+  const ses = document.getElementById('sessionLabel');
+  ses.textContent = (isOnline && research) ? t('sessionOf')({now:sessionNumber, total:totalSessions}) : '';
+}
+
+// ---- ログイン（匿名）と、再読み込みしたときに席へ戻る処理 ----
+let myUid = null, authAvailable = false;
+function serverTime(){ return previewMode ? Date.now() : firebase.database.ServerValue.TIMESTAMP; }
+function existingUser(){
+  return new Promise(res=>{ const off = firebase.auth().onAuthStateChanged(u=>{ off(); res(u); }, ()=>res(null)); });
+}
+async function ensureAuth(){
+  if(myUid) return myUid;
+  if(previewMode){ myUid = 'preview'; authAvailable = true; return myUid; }
+  try {
+    const cur = await existingUser();
+    if(cur && cur.isAnonymous){ myUid = cur.uid; }
+    else {
+      await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.SESSION); // タブごとに別の参加者として扱う
+      myUid = (await firebase.auth().signInAnonymously()).user.uid;
+    }
+    authAvailable = true;
+  } catch(e){
+    const off = ['auth/configuration-not-found','auth/operation-not-allowed','auth/admin-restricted-operation'];
+    if(!off.includes(e.code)) throw e;
+    // 匿名ログインがまだ設定されていない：アンケートなしの遊びだけ使える
+    authAvailable = false;
+    myUid = 'guest-' + Math.random().toString(36).slice(2,12);
+  }
+  return myUid;
+}
+// アンケートの保存先が他人から読めないことを確かめる（読めてしまったらルールが古い）
+async function surveyIsPrivate(){
+  if(previewMode) return true;
+  try { await db.ref('surveys/rulecheck').once('value'); return false; }
+  catch(e){ return /permission/i.test(e.message || e.code || ''); }
+}
+function saveSeat(){ if(previewMode) return; try { sessionStorage.setItem('sugorokuSeat', JSON.stringify({code:roomCode, gameId})); } catch(e){} }
+function clearSeat(){ try { sessionStorage.removeItem('sugorokuSeat'); sessionStorage.removeItem('sugorokuDraft'); } catch(e){} }
+async function tryResume(){
+  let s = null;
+  try { s = JSON.parse(sessionStorage.getItem('sugorokuSeat')); } catch(e){}
+  if(!s || !s.gameId || !firebaseReady) return;
+  try {
+    const u = await existingUser();
+    if(!u || !u.isAnonymous){ clearSeat(); return; }
+    myUid = u.uid; authAvailable = true;
+    const d = (await db.ref('rooms/'+s.code).once('value')).val();
+    const id = (d && d.gameId===s.gameId) ? (d.players||[]).findIndex(p=>p && p.uid===myUid) : -1;
+    if(id < 0){ clearSeat(); return; }
+    enterRoom(s.code, id, d);
+  } catch(e){ clearSeat(); }
+}
+// ルームに入ったあとの共通処理（作成・参加・再読み込み後の復帰）
+function enterRoom(code, id, d){
+  roomCode = code; myPlayerId = id; isOnline = true; isHost = (d.hostUid===myUid);
+  gameId = d.gameId || null; research = !!d.research; totalSessions = Number(d.totalSessions) || TOTAL_SESSIONS;
+  roomRef = db.ref('rooms/'+code);
+  saveSeat();
+  document.getElementById('screen-start').classList.add('hidden');
+  document.getElementById('screen-setup').classList.remove('hidden');
+  showRoomWaiting();
+  document.getElementById('hostBeginBtn').classList.toggle('hidden', !isHost);
+  document.getElementById('waitingForHostHint').classList.toggle('hidden', isHost);
+  attachRoomListener();
+}
+
+// =====================================================================
+// 見本モード：通信せず、この画面の中だけで動く。本番と同じ処理を通し、ほかの3人は自動で動く
+// =====================================================================
+const SHOW_PREVIEW_BUTTON = true; // 本番で見本ボタンを隠すときは false にする
+let previewMode = false, previewTimer = null;
+function makeMemoryDb(){
+  let root = {}; const subs = [];
+  const parts = p => String(p||'').split('/').filter(Boolean);
+  const prune = v => {
+    if(v===null || v===undefined) return null;
+    if(typeof v!=='object') return v;
+    const o = Array.isArray(v) ? [] : {}; let n = 0;
+    Object.keys(v).forEach(k=>{ const c = prune(v[k]); if(c!==null){ o[k]=c; n++; } });
+    return n ? o : null;
+  };
+  const get = p => parts(p).reduce((o,k)=>(o===null||o===undefined||typeof o!=='object') ? null : (o[k]===undefined?null:o[k]), root);
+  const put = (p,v) => {
+    const ks = parts(p); if(!ks.length){ root = v||{}; return; }
+    let o = root; ks.slice(0,-1).forEach(k=>{ if(o[k]===null||o[k]===undefined||typeof o[k]!=='object') o[k]={}; o=o[k]; });
+    o[ks[ks.length-1]] = v===undefined ? null : JSON.parse(JSON.stringify(v));
+  };
+  const snap = p => ({ val:()=>{ const v = prune(get(p)); return v===null ? null : JSON.parse(JSON.stringify(v)); } });
+  const fire = () => setTimeout(()=>subs.slice().forEach(s=>s.cb(snap(s.p))), 0);
+  const ref = (p='') => ({
+    child: c => ref(p+'/'+c),
+    once: () => Promise.resolve(snap(p)),
+    on: (_,cb) => { subs.push({p,cb}); setTimeout(()=>cb(snap(p)),0); },
+    off: () => { for(let i=subs.length-1;i>=0;i--) if(subs[i].p===p) subs.splice(i,1); },
+    set: v => { put(p,v); fire(); return Promise.resolve(); },
+    update: o => { Object.keys(o).forEach(k=>put(p+'/'+k,o[k])); fire(); return Promise.resolve(); },
+    remove: () => { put(p,null); fire(); return Promise.resolve(); },
+    transaction: f => { const r = f(get(p)); if(r===undefined) return Promise.resolve({committed:false}); put(p,r); fire(); return Promise.resolve({committed:true}); }
+  });
+  return { ref: p => ref(p||'') };
+}
+async function startPreview(){
+  previewMode = true; db = makeMemoryDb(); myUid = null;
+  document.getElementById('previewBar').classList.remove('hidden');
+  document.getElementById('countDisp').textContent = 4;
+  setMode('online-host');
+  document.getElementById('researchToggle').checked = true;
+  document.getElementById('pname0').value = t('playerNamePlaceholder')(1);
+  await createRoom();
+  previewTimer = setInterval(previewStep, 700);
+  updatePreviewBar();
+}
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+function previewStep(){ // ほかの3人のうち1人が、1つだけ行動する
+  if(!roomRef || finishClosed) return;
+  const bots = players.filter(p=>p.id>0), do1 = (arr,fn)=>{ if(arr.length){ fn(rnd(arr)); return true; } return false; };
+  if(do1(bots.filter(p=>!p.connected), p=>roomRef.child('players/'+p.id).update({connected:true, uid:'bot'+p.id, name:t('playerNamePlaceholder')(p.id+1)}))) return;
+  const flag = key => do1(bots.filter(p=>!isDone(key,p.id)), p=>roomRef.child(`survey/${key}/${p.id}`).set(true));
+  if(!gameInProgress && phase==='choosing' && !roomStarted){ flag('pre'); return; }
+  if(phase==='choosing') do1(bots.filter(p=>!choices[p.id]), p=>roomRef.child('choices/'+p.id).set(rnd(['C','T','T'])));
+  else if(phase==='results') do1(currentTurnLog().filter(l=>l.playerId>0 && !l.reflection), l=>roomRef.child(`log/${turnEntryIndex(l.playerId)}/reflection`).set(rnd(['1','2','3'])));
+  else if(phase==='ended') flag(sessionKey());
+  else if(phase==='post') flag('post');
+}
+function previewSkipTurns(toLast){ // 残りのターンを自動で進めて、結果画面まで飛ばす（toLast：最後のセッションの結果まで）
+  if(!previewMode || !roomStarted || !['choosing','results','ended'].includes(phase)) return;
+  if(sv){ sv = null; document.getElementById('screen-survey').classList.add('hidden'); document.getElementById('screen-end').classList.remove('hidden'); }
+  const flags = {};
+  for(;;){
+    if(phase==='choosing'){
+      players.forEach(p=>{ if(!choices[p.id]) choices[p.id] = rnd(['C','T','T']); });
+      const r = computeTurn(); players = r.players; log = [...log, ...r.entries]; choices = {}; phase = 'results';
+    }
+    if(phase==='results'){
+      currentTurnLog().forEach(l=>{ if(!l.reflection) l.reflection = rnd(['1','2','3']); });
+      saveTurnRecord();
+      if(turn < TOTAL_TURNS){ turn++; phase = 'choosing'; continue; }
+      phase = 'ended';
+    }
+    if(!toLast || sessionNumber >= totalSessions) break;
+    players.forEach(p=>{ flags[`survey/s${sessionNumber}/${p.id}`] = true; });
+    sessionNumber++; turn = 1; players = resetPlayerStats(players); phase = 'choosing';
+  }
+  roomRef.update({ ...flags, sessionNumber, turn, phase, players, log, choices:null, decisions:null });
+}
+function updatePreviewBar(){
+  document.getElementById('btn_preview').textContent = t('modePreview');
+  document.getElementById('btn_preview').classList.toggle('hidden', !SHOW_PREVIEW_BUTTON);
+  if(!previewMode) return;
+  document.getElementById('previewText').textContent = t('previewBanner');
+  document.getElementById('previewSkipBtn').textContent = t('previewSkip');
+  document.getElementById('previewExitBtn').textContent = t('previewExit');
+  document.getElementById('previewSkipBtn').classList.toggle('hidden', !(roomStarted && ['choosing','results'].includes(phase)));
+  document.getElementById('previewSkipAllBtn').textContent = t('previewSkipAll');
+  document.getElementById('previewSkipAllBtn').classList.toggle('hidden', !(roomStarted && ['choosing','results','ended'].includes(phase) && (sessionNumber<totalSessions || phase!=='ended')));
+}
+
+// ---- 起動時の処理 ----
+renderPlayerInputs(4);
+setMode('local');
+applyStaticText();
+tryResume();
 </script>
 </body>
 </html>
