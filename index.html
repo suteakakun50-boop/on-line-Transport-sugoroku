@@ -94,7 +94,7 @@
   }
   /* ---- 時間帯が変わった瞬間に出す演出（大きく表示→フェードアウト） ---- */
   .period-transition{
-    position:absolute; inset:0; z-index:50; border-radius:20px;
+    position:fixed; top:0; left:0; right:0; bottom:0; z-index:90; /* スクロールしていても、見えている画面いっぱいに出す */
     display:flex; flex-direction:column; align-items:center; justify-content:center;
     background:rgba(20,20,28,0.6);
     color:#fff; text-align:center;
@@ -164,15 +164,6 @@
   }
   .badge.car{background:#3F434822; color:var(--asphalt);}
   .badge.train{background:#2E7D6B22; color:var(--rail);}
-  .reflect-btn{
-    width:88px; height:88px; border-radius:50%; border:4px solid #fff; box-shadow:0 0 0 2px #d8d2c2;
-    cursor:pointer; transition: transform 0.15s, box-shadow 0.15s;
-    display:flex; align-items:center; justify-content:center;
-  }
-  .reflect-btn:hover{transform:scale(1.1);}
-  .reflect-row{display:flex; gap:28px;}
-  .reflect-label{font-size:15px; color:#6b6f74; text-align:center; width:150px; line-height:1.3; font-weight:600; white-space:nowrap;}
-  .reflect-btn.sel{box-shadow:0 0 0 2.5px var(--asphalt); transform:scale(1.15);}
   /* ---- chart ---- */
   .chart-title{font-size:14px; font-weight:700; color:#6b6f74; margin:12px 0 6px; letter-spacing:0.02em;}
   .bar-row{display:flex; align-items:center; gap:10px; margin-bottom:8px;}
@@ -194,7 +185,7 @@
   .rank-card.winner .rank-num{color:#B8860B;}
   /* 最終画面の「1位発表」演出（時間帯の演出と同じくフェードイン→フェードアウト） */
   #screen-end{position:relative;}
-  .winner-overlay{background:linear-gradient(160deg,#FFE9A6 0%,#F6C343 55%,#E0A21B 100%) !important; color:#3a2a00 !important; z-index:60;}
+  .winner-overlay{background:linear-gradient(160deg,#FFE9A6 0%,#F6C343 55%,#E0A21B 100%) !important; color:#3a2a00 !important; z-index:91;}
   .winner-overlay .pt-label{font-size:44px;}
   .pt-sub{font-family:'Oswald','Zen Kaku Gothic New',sans-serif; font-size:40px; font-weight:800; letter-spacing:0.08em; margin-top:10px; color:#FFD54A; text-shadow:0 2px 8px rgba(0,0,0,0.35);}
   .winner-names{font-size:34px; font-weight:800; margin-top:12px; line-height:1.3; padding:0 16px; overflow-wrap:anywhere;}
@@ -301,6 +292,20 @@
     .sq.crowd .token{width:29px; height:29px;} .sq.crowd .token.star{width:35px; height:35px; margin:-3px;}
   }
   @media (max-width: 480px){ .choice-grid{gap:10px;} .p-choice:not(.mine){padding:12px 10px;} .p-choice:not(.mine) .pname{font-size:15.5px; gap:5px;} }
+  /* ---- 振り返り：顔と文字を合わせた全体が1つのボタン ---- */
+  #reflectionBox{margin-top:20px;}
+  .reflect-prompt{font-weight:700; font-size:18px; margin-bottom:12px; text-align:center;}
+  #reflectionButtons{display:flex; gap:24px; justify-content:center; flex-wrap:wrap;}
+  #reflectionButtons.one{display:block; max-width:1000px; margin:0 auto;}
+  .reflect-row{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px;}
+  .reflect-btn{min-width:0; min-height:118px; padding:12px 4px 10px; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:8px; border:2.5px solid #ddd8cc; border-radius:14px; background:#fff; font-family:inherit; color:var(--ink); cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent;}
+  .reflect-face{flex:none; width:62px; height:62px; border-radius:50%; background:var(--c); display:flex; align-items:center; justify-content:center;} .reflect-face svg{width:68%; height:68%;}
+  .reflect-label{font-size:15px; font-weight:700; line-height:1.3; text-align:center; word-break:auto-phrase; text-wrap:balance;}
+  .reflect-btn:active{background:#F3EFE4;}
+  .reflect-btn.sel{border-color:var(--c); background:#FFF9EC; box-shadow:0 0 0 3px var(--c);}
+  #reflectionButtons:not(.one) .reflect-btn{width:112px;}
+  @media (max-width: 480px){ #reflectionButtons.one .reflect-row{gap:8px;} #reflectionButtons.one .reflect-btn{min-height:136px;} .reflect-btn{padding:14px 0 10px;} .reflect-label{font-size:14px;} #reflectionButtons.one .reflect-face{width:70px; height:70px;} #reflectionButtons:not(.one) .reflect-btn{width:auto;} #reflectionButtons:not(.one) .reflect-row{width:100%;} #reflectionButtons:not(.one) > div{width:100%;} #choiceCardTitle{font-size:17px;} }
+  @media (hover:hover){ .reflect-btn:hover{border-color:var(--c);} }
   /* ---- 結果画面 ---- */
   .rank-card{padding:12px 14px; gap:12px;}
   .rank-name{font-size:20px; width:auto; flex:1 1 0; min-width:0;}
@@ -343,8 +348,9 @@
     #resultList{display:grid; grid-template-columns:repeat(var(--cols,4),minmax(0,1fr)); gap:16px;}
     #resultList .result-row{flex-wrap:wrap; gap:10px 12px; padding:16px 20px; border:1px solid #E0DCD0; border-radius:12px; background:#FCFBF8;}
     #resultList .rr-name{flex:1 1 calc(100% - 40px); font-size:26px; font-weight:700;} #resultList .badge{font-size:24px;} #resultList .rr-pos{width:auto; margin-left:auto; font-size:21px; color:#3F4348;}
-    #reflectionBox > div:first-child{font-size:24px !important; text-align:center;}
-    .reflect-row{gap:60px;} .reflect-btn{width:112px; height:112px;} .reflect-btn svg{width:74px; height:74px;} .reflect-label{font-size:20px; width:200px;}
+    .pt-icon{font-size:190px;} .pt-label{font-size:110px;} .winner-overlay .pt-label{font-size:84px;} .winner-names{font-size:60px;} .pt-sub{font-size:64px;}
+    .reflect-prompt{font-size:26px; margin-bottom:16px;}
+    #reflectionButtons.one .reflect-row{gap:20px;} #reflectionButtons.one .reflect-btn{min-height:190px; border-radius:18px;} #reflectionButtons.one .reflect-face{width:104px; height:104px;} #reflectionButtons.one .reflect-label{font-size:24px;}
     #endTitle{font-size:36px !important;} .sub{font-size:21px;}
     .rank-card{flex-wrap:nowrap; padding:14px 22px; gap:16px; margin-bottom:10px;}
     .rank-num{font-size:34px; width:44px;}
@@ -374,11 +380,6 @@
     .sq{ gap:0; padding:3px; }
     .token{ width:22px; height:22px; margin:-4px; border-width:2px; }
     .token.star{ width:27px; height:27px; margin:-6px; }
-    /* 振り返りの顔ボタン：3つ並べても画面幅に収まるよう小さくする */
-    .reflect-row{ gap:8px; }
-    .reflect-btn{ width:68px; height:68px; }
-    .reflect-btn svg{ width:44px; height:44px; }
-    .reflect-label{ width:92px; font-size:13px; white-space:normal; }
     /* 結果の1行：名前を1段目、進んだマス数と現在地を2段目に */
     .result-row{ flex-wrap:wrap; row-gap:6px; }
     .rr-name{ flex:1 1 calc(100% - 40px); font-size:20px; }
@@ -518,7 +519,7 @@
     </div>
 
     <div class="card" id="choiceCard">
-      <div class="game-title" id="choiceCardTitle">このターンの選択</div>
+      <div class="game-title" id="choiceCardTitle">このターンのカードを選択してください</div>
       <div class="hint" id="localHint" style="margin-bottom:10px;" data-i18n="localHint">全員が選び終えたら「このターンを確定」を押してください</div>
       <div class="choice-grid" id="choiceGrid"></div>
       <div id="localControls" style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
@@ -532,9 +533,9 @@
     <div id="resultCard" class="card hidden">
       <div class="game-title" id="resultTitle">結果</div>
       <div id="resultList"></div>
-      <div id="reflectionBox" style="margin-top:18px; padding:14px; background:rgba(255,255,255,0.6); border-radius:12px;">
-        <div style="font-weight:700; font-size:15px; margin-bottom:10px;" data-i18n="reflectionPrompt">今回の選択を振り返ってみると？</div>
-        <div id="reflectionButtons" style="display:flex; gap:24px; justify-content:center; flex-wrap:wrap;"></div>
+      <div id="reflectionBox">
+        <div class="reflect-prompt" data-i18n="reflectionPrompt">今回の選択を振り返ってみると？</div>
+        <div id="reflectionButtons"></div>
       </div>
       <div class="next-row" style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
         <button class="primary" id="nextBtn" onclick="nextTurn()">次のターンへ →</button>
@@ -626,7 +627,7 @@ const I18N = {
     hostBeginBtnReady: 'ゲームを開始する',
     waitingJoinCount: n => `全員の参加待ち（${n.connected}/${n.total}人）`,
     waitingHostHint: 'ホストが「ゲームを開始する」を押すと、全員のゲーム画面が始まります',
-    choiceTitle: 'このターンの選択',
+    choiceTitle: 'このターンのカードを選択してください',
     localHint: '全員が選び終えたら「このターンを確定」を押してください',
     confirmTurnBtn: 'このターンを確定 →',
     resetChoicesBtn: '選択をリセット',
@@ -738,7 +739,7 @@ const I18N = {
     hostBeginBtnReady: 'Start the game',
     waitingJoinCount: n => `Waiting for everyone to join (${n.connected}/${n.total})`,
     waitingHostHint: 'Once the host presses "Start the game", everyone\'s game screen will begin',
-    choiceTitle: 'This turn\'s choice',
+    choiceTitle: 'Choose your card for this turn',
     localHint: 'Once everyone has chosen, press "Confirm this turn"',
     confirmTurnBtn: 'Confirm this turn →',
     resetChoicesBtn: 'Reset choices',
@@ -850,7 +851,7 @@ const I18N = {
     hostBeginBtnReady: 'Bắt đầu trò chơi',
     waitingJoinCount: n => `Đang chờ mọi người tham gia (${n.connected}/${n.total})`,
     waitingHostHint: 'Khi chủ phòng nhấn "Bắt đầu trò chơi", màn hình trò chơi của mọi người sẽ bắt đầu',
-    choiceTitle: 'Lựa chọn của lượt này',
+    choiceTitle: 'Hãy chọn thẻ cho lượt này',
     localHint: 'Khi mọi người đã chọn xong, hãy nhấn "Xác nhận lượt này"',
     confirmTurnBtn: 'Xác nhận lượt này →',
     resetChoicesBtn: 'Chọn lại',
@@ -1716,11 +1717,9 @@ function showPeriodTransition(p, isFinal){
 // idPrefix: DOM id用の識別子（ローカルはプレイヤーID、オンラインは'online'）
 // selectedValue: 選択済みの値（未選択ならnull/undefinedでOK）
 function reflectionOptionHtml(idPrefix, opt, selectedValue, onclickExpr){
-  return `<div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
-    <button type="button" class="reflect-btn ${opt.value===selectedValue?'sel':''}" id="reflect-${idPrefix}-${opt.value}"
-      style="background:${opt.color};" onclick="${onclickExpr}">${reflectFaceSvg(opt.value)}</button>
-    <span class="reflect-label">${t(opt.labelKey)}</span>
-  </div>`;
+  const on = opt.value===selectedValue;
+  return `<button type="button" class="reflect-btn ${on?'sel':''}" id="reflect-${idPrefix}-${opt.value}" style="--c:${opt.color};" onclick="${onclickExpr}">
+    <span class="reflect-face">${reflectFaceSvg(opt.value)}</span><span class="reflect-label">${t(opt.labelKey)}</span></button>`;
 }
 
 
@@ -2072,6 +2071,7 @@ function renderReflectionButtons(){
   const el = document.getElementById('reflectionButtons');
   if(!el) return;
   const targets = isOnline ? players.filter(pl => pl.id === myPlayerId) : players;
+  el.classList.toggle('one', isOnline);
   el.innerHTML = targets.map(pl => {
     const idx = turnEntryIndex(pl.id);
     const currentVal = idx >= 0 ? log[idx].reflection : null;
